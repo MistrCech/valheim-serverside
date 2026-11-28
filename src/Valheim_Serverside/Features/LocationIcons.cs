@@ -101,7 +101,7 @@ namespace Valheim_Serverside.Features
 			foreach (ZoneSystem.LocationInstance icon in icons)
 			{
 				pkg.Write(icon.m_position);
-				pkg.Write(icon.m_location.m_prefab.Name);
+				pkg.Write(icon.m_location.m_prefabName); // the name SetupLocations gave it (1.0.30 renamed SoftReference.Name, this field stayed)
 			}
 			ZRoutedRpc.instance.InvokeRoutedRPC(peer.m_uid, "LocationIcons", pkg);
 			s_sent[peer.m_uid] = new KeyValuePair<long, int>(player, icons.Count);

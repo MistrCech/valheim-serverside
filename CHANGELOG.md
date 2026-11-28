@@ -1,3 +1,16 @@
+## [1.36.1] - 2026-11-28
+
+### Fixed
+
+- Valheim 1.0.30 and later: the server made no smoke, so creatures it runs took no smoke damage, and the log filled with an exception
+  from `SmokeSpawner.CustomUpdate` many times a second (#8). The game dropped `SmokeRenderer.Instance`, which the server's smoke code
+  read on every puff; it is now read only where the game still has it. This version runs on 1.0.21 and on 1.0.30/1.0.31.
+- Valheim 1.0.30 and later: `CookingStation.SpawnItem: replaced 1 Player.m_localPlayer call(s), expected 2` on startup (#7). The game
+  now records who cooked the food in one place instead of two; the one call left was replaced as before, so cooking stations already
+  worked. The patch now expects one call on 1.0.30 and later, two before.
+- Valheim 1.0.30 and later: location icons (`[LocationIcons]`) are sent by the name the game gives each location when it sets them up,
+  as the property they were read from was renamed. Found when building against 1.0.31, before any report.
+
 ## [1.36.0] - 2026-11-18
 
 ### Fixed

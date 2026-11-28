@@ -102,11 +102,15 @@ namespace Valheim_Serverside.Features
 			with this mod. It throws after the item has been instantiated but before
 			RPC_RemoveDoneItem clears the slot, so every attempt to take the food would spawn
 			another copy while the station keeps it. On the server no crafter is recorded instead.
+
+			1.0.30 reads the local player once there (the name; the ID became ZNet.GetUID()), so one
+			call is replaced from 1.0.30 on and two before it (#7).
 		*/
 		{
 			static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
 			{
-				return ServerSafe.NullSafeLocalPlayer(instructions, __originalMethod, expected: 2);
+				int expected = Version.CurrentVersion >= new GameVersion(1, 0, 30) ? 1 : 2;
+				return ServerSafe.NullSafeLocalPlayer(instructions, __originalMethod, expected);
 			}
 		}
 

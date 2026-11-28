@@ -147,6 +147,16 @@ namespace Valheim_Serverside.Features
 
 			private static bool s_noRenderer;
 
+			// Up to 1.0.21 every puff registered with the scene's one smoke renderer (SmokeRenderer.Instance) as it was created: without
+			// one there could be no smoke. 1.0.30 took that away (each puff draws itself); there the field is gone and nothing is needed.
+			// Read by reflection, so one build runs on both.
+			private static readonly FieldInfo s_rendererInstance = typeof(SmokeRenderer).GetField("Instance", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static); // not AccessTools: it warns when the field is missing
+
+			private static bool NoRenderer()
+			{
+				return s_rendererInstance != null && !(s_rendererInstance.GetValue(null) as UnityEngine.Object);
+			}
+
 			// The local player where there is one; on the server, the nearest player within the game's own 64 m, if any.
 			public static Player Watcher(SmokeSpawner spawner)
 			{
@@ -154,8 +164,7 @@ namespace Valheim_Serverside.Features
 				{
 					return Player.m_localPlayer;
 				}
-				// Every puff registers with the scene's smoke renderer as it is created; without one there can be no smoke.
-				if (!SmokeRenderer.Instance)
+				if (NoRenderer())
 				{
 					if (!s_noRenderer)
 					{
