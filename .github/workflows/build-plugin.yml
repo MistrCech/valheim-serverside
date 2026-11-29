@@ -3,53 +3,108 @@ name: Build Plugin
 on:
   push:
     branches: [ main ]
+    tags: [ '[0-9]+.[0-9]+.[0-9]+' ]
+  pull_request:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing version tag to release or retry (leave empty to only build)
+        required: false
+        type: string
 
-#  workflow_dispatch:
-#    inputs:
-#      build_configuration:
-#        description: 'Build configuration'
-#        default: 'Release'
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.release_tag || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && github.ref_name) || '' }}
 
 jobs:
   build-dll:
-    runs-on: windows-2025
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
-    - uses: actions/checkout@v5.0.0
-    - uses: microsoft/setup-msbuild@v1.0.2
-    - name: Install DepotDownloader and download Valheim files
-      run: |
-        winget install --exact --id SteamRE.DepotDownloader --disable-interactivity --accept-source-agreements --accept-package-agreements
-        $depot = Get-ChildItem -Path $env:LOCALAPPDATA/Microsoft/WinGet -Recurse -Filter "DepotDownloader.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-        & $depot.FullName -app 896660 -os windows -filelist .depot-downloader-file-list.txt -dir serverfiles
-
-    - name: build
-      env:
-        VALHEIM_DEDI_INSTALL: ../../serverfiles
-      run: |
-        xcopy /E /I lib\* serverfiles\
-        msbuild /t:Restore,Build -p:Configuration=Release
-        
-    - name: upload
-      uses: actions/upload-artifact@v4.6.2
+    - uses: actions/checkout@v7.0.1
       with:
-        name: serverside-simulations-${{ github.sha }}
-        path: bin\Release\Serverside_Simulations.dll
-  
+        ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
+        persist-credentials: false
+
+    - name: Check that the release tag matches PluginVersion
+      if: env.RELEASE_TAG != ''
+      run: |
+        version=$(grep -oP '(?<=PluginVersion = ")\d+\.\d+\.\d+(?=";)' src/Valheim_Serverside/ServersidePlugin.cs)
+        if [ "$RELEASE_TAG" != "$version" ]; then
+          echo "::error::Release tag $RELEASE_TAG does not match PluginVersion $version in ServersidePlugin.cs. Nothing was released; bump PluginVersion or retag, then re-run this workflow."
+          exit 1
+        fi
+
+    - uses: actions/setup-dotnet@v6.0.0
+      with:
+        dotnet-version: 8.0.x
+
+    - name: Download Valheim dedicated server assemblies
+      run: |
+        curl -fsSL -o depotdownloader.zip https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip
+        echo "a999dec66b4850fc961bd50366696d23c2d0fad7b18790e6a5647b2f19097a53  depotdownloader.zip" | sha256sum -c
+        unzip -q depotdownloader.zip -d depotdownloader
+        depotdownloader/DepotDownloader -app 896660 -os linux -filelist .depot-downloader-file-list.txt -dir serverfiles
+        cp -r lib/. serverfiles/
+
+    - name: Build
+      run: |
+        dotnet build src/Valheim_Serverside/Serverside_Simulations.csproj -c Release \
+          -p:VALHEIM_DEDI_INSTALL="$GITHUB_WORKSPACE/serverfiles" -p:SolutionDir="$GITHUB_WORKSPACE/"
+        sha256sum bin/Release/SarkasticGG_Dedicated_Simulation.dll | tee -a "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: SarkasticGG_Dedicated_Simulation
+        path: bin/Release/SarkasticGG_Dedicated_Simulation.dll
+        if-no-files-found: error
+
   thunderstore-package:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     needs: [build-dll]
     steps:
-    - uses: actions/checkout@v5.0.0
-    - uses: actions/download-artifact@v5.0.0
-    - name: Build Thunderstore Package
-      run: |
-        ls $GITHUB_WORKSPACE
-        bin/thunderstore-package.sh
-    - uses: actions/upload-artifact@v4.6.2
+    - uses: actions/checkout@v7.0.1
       with:
-        name: thunderstore-package-${{ github.sha }}.zip
-        path: thunderstore-package.zip 
+        ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
+        persist-credentials: false
+    - uses: actions/download-artifact@v8.0.2
+      with:
+        name: SarkasticGG_Dedicated_Simulation
+    - name: Build Thunderstore Package
+      run: bin/thunderstore-package.sh
+    - uses: actions/upload-artifact@v7.0.2
+      with:
+        name: thunderstore-package-${{ github.sha }}
+        path: thunderstore-package.zip
+        if-no-files-found: error
+
+  release:
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [build-dll]
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ inputs.release_tag || github.ref_name }}
+      cancel-in-progress: false
+    steps:
+    - uses: actions/download-artifact@v8.0.2
+      with:
+        name: SarkasticGG_Dedicated_Simulation
+    - name: Create the GitHub release or attach the DLL to it
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+      run: |
+        if gh release view "$RELEASE_TAG" > /dev/null; then
+          gh release upload "$RELEASE_TAG" SarkasticGG_Dedicated_Simulation.dll --clobber
+        else
+          gh release create "$RELEASE_TAG" SarkasticGG_Dedicated_Simulation.dll \
+            --verify-tag --title "$RELEASE_TAG" --generate-notes
+        fi
