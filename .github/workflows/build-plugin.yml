@@ -97,13 +97,19 @@ jobs:
     - uses: actions/download-artifact@v8.0.2
       with:
         name: SarkasticGG_Dedicated_Simulation
+    # A DLL already on the release was uploaded by hand: it is the build that runs on our server and is in the Thunderstore
+    # package, and the release notes quote its SHA-256. CI only fills in a release that has none.
     - name: Create the GitHub release or attach the DLL to it
       env:
         GH_TOKEN: ${{ github.token }}
         GH_REPO: ${{ github.repository }}
       run: |
         if gh release view "$RELEASE_TAG" > /dev/null; then
-          gh release upload "$RELEASE_TAG" SarkasticGG_Dedicated_Simulation.dll --clobber
+          if gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -qx SarkasticGG_Dedicated_Simulation.dll; then
+            echo "Release $RELEASE_TAG already has SarkasticGG_Dedicated_Simulation.dll; left as it is (CI's build not attached)." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            gh release upload "$RELEASE_TAG" SarkasticGG_Dedicated_Simulation.dll
+          fi
         else
           gh release create "$RELEASE_TAG" SarkasticGG_Dedicated_Simulation.dll \
             --verify-tag --title "$RELEASE_TAG" --generate-notes
