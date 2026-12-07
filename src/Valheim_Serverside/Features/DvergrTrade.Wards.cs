@@ -95,6 +95,14 @@ namespace Valheim_Serverside.Features
 						s_off.Remove(id);
 						continue;
 					}
+					// The time is in the ward's data, which is not the server's alone: never later than what can be paid for.
+					long cap = now + (long)(WardCapDays * TimeSpan.TicksPerDay);
+					if (until > cap)
+					{
+						s_faults.Warn($"the ward at {Where(ward.GetPosition())} was off for longer than {WardCapDays} days can buy; cut to that");
+						until = cap;
+						ward.Set(s_keyOff, until);
+					}
 					if (until > now)
 					{
 						if (ward.GetBool(ZDOVars.s_enabled))

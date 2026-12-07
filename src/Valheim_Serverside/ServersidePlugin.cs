@@ -137,12 +137,27 @@ namespace Valheim_Serverside
 				Safely(Features.ActivityLog.Tick, "Activity log");
 				Safely(Features.WebMap.Tick, "Web map");
 				Safely(PlayerMessages.Tick, "Player messages");
+				RemindOfFailed();
 			}
 		}
 
+		// A feature whose patches did not apply is off, whatever the config says: said again every half an hour, so it is not
+		// one line that scrolled away at start-up.
+		private static readonly List<string> s_failed = new List<string>();
+		private static float s_nextReminder = 60f;
+
+		private void RemindOfFailed()
+		{
+			if (s_failed.Count == 0 || Time.realtimeSinceStartup < s_nextReminder)
+			{
+				return;
+			}
+			s_nextReminder = Time.realtimeSinceStartup + 1800f;
+			Logger.LogWarning($"NOT RUNNING, though enabled in the config: {string.Join(", ", s_failed)}. The patches did not apply at start-up (the error is in the log, at \"failed to apply\"); the game may have changed.");
+		}
+
 		// One feature's fault must not stop the other's tick, nor fill the log every frame.
-		private int tickErrors;
-		private float tickErrorsSince;
+		private static readonly FaultLog s_tickFaults = new FaultLog("Tick");
 
 		private void Safely(System.Action tick, string feature)
 		{
@@ -152,15 +167,7 @@ namespace Valheim_Serverside
 			}
 			catch (Exception e)
 			{
-				if (Time.realtimeSinceStartup - tickErrorsSince > 900f)
-				{
-					tickErrorsSince = Time.realtimeSinceStartup;
-					tickErrors = 0;
-				}
-				if (tickErrors++ < 20)
-				{
-					Logger.LogWarning($"{feature}: {e}");
-				}
+				s_tickFaults.Warn(feature, e);
 			}
 		}
 
@@ -239,6 +246,7 @@ namespace Valheim_Serverside
 						harmony.UnpatchSelf();
 						return false;
 					}
+					s_failed.Add(featureName);
 					Logger.LogError($"Feature {featureName} failed to apply and is disabled. {e}");
 				}
 			}
