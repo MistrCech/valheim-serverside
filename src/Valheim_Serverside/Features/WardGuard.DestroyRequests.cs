@@ -49,6 +49,8 @@ namespace Valheim_Serverside.Features
 		/*
 			RPC DestroyZDO: a count and that many ids. The game sends it only for what it owns (ZDOMan.DestroyZDO
 			queues nothing else), so the ones that another game or the server owns are what a modified game does.
+			So are the ones that no game owns -- the server takes what is near a player, so those are where nobody
+			is -- when they are out of the sender's sight, or a build the sender may not act on.
 			LogOnly counts them; On takes them out of the request.
 		*/
 		private static bool DestroyRequest(ZNetPeer peer, Header h, ZPackage pkg, out ZPackage replacement)
@@ -63,12 +65,20 @@ namespace Valheim_Serverside.Features
 			// The request's one parameter is a package of its own: the parameters hold it length-prefixed.
 			ZPackage parameters = pkg.ReadPackage().ReadPackage();
 			int count = parameters.ReadInt();
-			// The count is the client's own: a request that cannot hold what it says is left to the game, which stops at the first missing id.
-			if (count < 0 || count > 50000 || (long)count * 12L > parameters.m_stream.Length - parameters.GetPos())
+			// The count is the client's own. The game destroys id after id as it reads them and stops at the first that is missing,
+			// so of a request that says more than it holds, what it holds is read here; On then passes on the right count.
+			long held = (parameters.m_stream.Length - parameters.GetPos()) / 12L;
+			bool cut = count > held;
+			if (cut)
 			{
-				return true;
+				count = (int)held;
 			}
-			List<ZDOID> keep = new List<ZDOID>(count);
+			if (count <= 0)
+			{
+				return !cut || mode != Mode.On;
+			}
+			List<ZDOID> keep = new List<ZDOID>(Math.Min(count, 4096));
+			int unowned = 0;
 			List<ZDO> foreign = new List<ZDO>();
 			long sender = log ? PlayerId(peer) : 0L;
 			for (int i = 0; i < count; i++)
@@ -89,7 +99,12 @@ namespace Valheim_Serverside.Features
 							health >= 0f ? health.ToString("0.#") : null);
 					}
 				}
-				if (zdo != null && owner != 0L && owner != peer.m_uid)
+				if (zdo != null && owner == 0L && (OutOfSight(peer, zdo.GetPosition()) || NotTheirs(peer, zdo)))
+				{
+					foreign.Add(zdo);
+					unowned++;
+				}
+				else if (zdo != null && owner != 0L && owner != peer.m_uid)
 				{
 					foreign.Add(zdo);
 				}
@@ -108,13 +123,15 @@ namespace Valheim_Serverside.Features
 			}
 			tally.requests++;
 			tally.foreign += foreign.Count;
+			tally.unowned += unowned;
+			tally.cut += cut ? 1 : 0;
 			foreach (ZDO zdo in foreign)
 			{
 				string name = NameOf(zdo);
 				tally.prefabs[name] = tally.prefabs.TryGetValue(name, out int n) ? n + 1 : 1;
 			}
 			FlushTallies(mode);
-			if (mode != Mode.On || foreign.Count == 0)
+			if (mode != Mode.On || (foreign.Count == 0 && !cut))
 			{
 				return true;
 			}
@@ -147,6 +164,22 @@ namespace Valheim_Serverside.Features
 			return true;
 		}
 
+		// Farther from where the game says it is than anything the server sends it: its game has no copy of what is there.
+		private static bool OutOfSight(ZNetPeer peer, Vector3 at)
+		{
+			Vector2s a = ZoneSystem.GetZone(at);
+			Vector2s b = ZoneSystem.GetZone(peer.GetRefPos());
+			int reach = ZNet.instance.GetSyncedSimulationDistance().TotalSimulationDistance + 1;
+			return Math.Abs(a.x - b.x) > reach || Math.Abs(a.y - b.y) > reach;
+		}
+
+		// Somebody's build that the rules of the ward guard do not let this player act on.
+		private static bool NotTheirs(ZNetPeer peer, ZDO zdo)
+		{
+			long builder = zdo.GetLong(ZDOVars.s_creator, 0L);
+			return builder != 0L && !MayActOn(peer, zdo, builder, out _, out _);
+		}
+
 		// What the destroy requests of a player came to, written out once the first was five minutes ago or the player has left.
 		private static void FlushTallies(Mode mode)
 		{
@@ -159,12 +192,15 @@ namespace Valheim_Serverside.Features
 					continue;
 				}
 				s_destroyTally.Remove(uid);
-				if (tally.foreign == 0)
+				if (tally.foreign == 0 && tally.cut == 0)
 				{
 					continue;
 				}
-				string line = $"{tally.name} asked in {tally.requests} request(s) for {tally.foreign} object(s) that it does not own to be destroyed: "
-					+ string.Join(", ", tally.prefabs.OrderByDescending(kv => kv.Value).Take(8).Select(kv => kv.Key + " x" + kv.Value)) + (mode == Mode.On ? " -- taken out" : " -- LogOnly: left in");
+				string line = $"{tally.name} asked in {tally.requests} request(s) for {tally.foreign} object(s) that it does not own to be destroyed"
+					+ (tally.unowned > 0 ? $" ({tally.unowned} of them no game's: out of its sight, or another's build)" : "")
+					+ (tally.cut > 0 ? $"; {tally.cut} request(s) said more ids than they held" : "")
+					+ (tally.prefabs.Count > 0 ? ": " + string.Join(", ", tally.prefabs.OrderByDescending(kv => kv.Value).Take(8).Select(kv => kv.Key + " x" + kv.Value)) : "")
+					+ (mode == Mode.On ? " -- taken out" : " -- LogOnly: left in");
 				ServersidePlugin.logger.LogInfo("Ward guard: " + line);
 				GuardLog.Write("ward guard: " + line);
 			}

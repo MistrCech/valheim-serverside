@@ -199,6 +199,8 @@ namespace Valheim_Serverside.Features
 			public float since;
 			public int requests;
 			public int foreign;
+			public int unowned;
+			public int cut;
 			public readonly Dictionary<string, int> prefabs = new Dictionary<string, int>();
 		}
 
