@@ -36,7 +36,11 @@ namespace Valheim_Serverside.Features
 
 		private const string KindConnection = "connection";
 		private const int MaxPerVisit = 64;
+		private const int MaxKindsPerVisit = 512;
 		private const int MaxLinesPerRun = 300;
+		// The file is for reading: past these, new lines are counted and not kept (the ones already there still add up).
+		private const int MaxRecords = 20000;
+		private const int MaxRecordsPerPlayer = 400;
 
 		private class Entry
 		{
@@ -48,6 +52,7 @@ namespace Valheim_Serverside.Features
 			public DateTime first;
 			public DateTime last;
 			public string sample = "";
+			public int size;
 		}
 
 		// One player's visit: what they sent, folded into the records when they leave or the world is saved.
@@ -63,12 +68,14 @@ namespace Valheim_Serverside.Features
 		private static readonly Dictionary<ZNetPeer, Visit> s_visits = new Dictionary<ZNetPeer, Visit>();
 		private static readonly Dictionary<string, Entry> s_records = new Dictionary<string, Entry>();
 		private static readonly Dictionary<string, string[]> s_who = new Dictionary<string, string[]>();
+		private static readonly Dictionary<string, int> s_perPlayer = new Dictionary<string, int>();
 		private static readonly HashSet<string> s_logged = new HashSet<string>();
+		private static readonly FaultLog s_faults = new FaultLog("RPC census", 5);
+		private static long s_notKept;
 		private static string s_path;
 		private static bool s_loaded;
 		private static bool s_dirty;
 		private static int s_lines;
-		private static int s_errors;
 
 		private static void Tables()
 		{
@@ -242,7 +249,7 @@ namespace Valheim_Serverside.Features
 			string key = hash.ToString(CultureInfo.InvariantCulture) + "\t" + kind;
 			if (!visit.entries.TryGetValue(key, out Entry e))
 			{
-				if (visit.entries.Count >= MaxPerVisit)
+				if (visit.entries.Count >= MaxPerVisit || (visit.all.Count >= MaxKindsPerVisit && !visit.all.ContainsKey(key)))
 				{
 					visit.dropped++;
 					return;
@@ -265,12 +272,47 @@ namespace Valheim_Serverside.Features
 			total.last = e.last;
 			total.target = target;
 			total.sample = e.sample;
-			string host = Host(peer);
-			if (s_logged.Add(host + "\t" + key) && s_lines < MaxLinesPerRun)
+			total.size = data.Length;
+			// A connection that has not given the password yet is noted (a mod's first words often come before it) and not
+			// written about: what it sent is logged and kept once it is in (Announce), and forgotten if it never is.
+			if (peer.IsReady())
+			{
+				Log(peer, key, total);
+			}
+		}
+
+		private static void Log(ZNetPeer peer, string key, Entry e)
+		{
+			if (s_lines < MaxLinesPerRun && s_logged.Add(Host(peer) + "\t" + key))
 			{
 				s_lines++;
-				ServersidePlugin.logger.LogInfo($"RPC census: {Who(peer)} sent {Describe(hash)}, an RPC the game does not have: {Where(kind, target)}, {data.Length} bytes"
+				ServersidePlugin.logger.LogInfo($"RPC census: {Who(peer)} sent {Describe(e.hash)}, an RPC the game does not have: {Where(e.kind, e.target)}, {e.size} bytes"
 					+ (e.sample.Length > 0 ? $", words in it: {e.sample}" : "") + ".");
+			}
+		}
+
+		// The connection has given the password: what it sent before that is written about now.
+		[HarmonyPatch(typeof(ZNet), "RPC_PeerInfo")]
+		public static class ZNet_RPC_PeerInfo_Patch
+		{
+			static void Postfix(ZNet __instance, ZRpc rpc)
+			{
+				try
+				{
+					ZNetPeer peer = Configuration.rpcCensusEnabled.Value && __instance.IsServer() ? __instance.GetPeer(rpc) : null;
+					if (peer == null || !peer.IsReady() || !s_visits.TryGetValue(peer, out Visit visit))
+					{
+						return;
+					}
+					foreach (KeyValuePair<string, Entry> pair in visit.all)
+					{
+						Log(peer, pair.Key, pair.Value);
+					}
+				}
+				catch (Exception e)
+				{
+					Fault(e);
+				}
 			}
 		}
 
@@ -338,7 +380,7 @@ namespace Valheim_Serverside.Features
 		// What a visit sent since the last fold, into the records (by player, name, method and kind).
 		private static void Fold(ZNetPeer peer, Visit visit)
 		{
-			if (visit.entries.Count == 0)
+			if (visit.entries.Count == 0 || !peer.IsReady())
 			{
 				return;
 			}
@@ -349,6 +391,16 @@ namespace Valheim_Serverside.Features
 				string key = $"{host}\t{name}\t{e.hash.ToString(CultureInfo.InvariantCulture)}\t{e.kind}";
 				if (!s_records.TryGetValue(key, out Entry r))
 				{
+					s_perPlayer.TryGetValue(host, out int theirs);
+					if (s_records.Count >= MaxRecords || theirs >= MaxRecordsPerPlayer)
+					{
+						if (s_notKept++ == 0)
+						{
+							ServersidePlugin.logger.LogWarning($"RPC census: the file is full ({s_records.Count} lines, {theirs} of them from {host}); new kinds of lines are not kept any more.");
+						}
+						continue;
+					}
+					s_perPlayer[host] = theirs + 1;
 					s_records[key] = r = new Entry { hash = e.hash, kind = e.kind, first = e.first };
 					s_who[key] = new[] { host, name };
 				}
@@ -395,6 +447,11 @@ namespace Valheim_Serverside.Features
 					sample = f[10],
 				};
 				s_who[key] = new[] { f[0], f[1] };
+			}
+			foreach (string[] who in s_who.Values)
+			{
+				s_perPlayer.TryGetValue(who[0], out int theirs);
+				s_perPlayer[who[0]] = theirs + 1;
 			}
 		}
 
@@ -464,6 +521,10 @@ namespace Valheim_Serverside.Features
 						return;
 					}
 					s_visits.Remove(peer);
+					if (!peer.IsReady())
+					{
+						return;
+					}
 					if (visit.all.Count > 0)
 					{
 						string list = string.Join("; ", visit.all.Values.OrderByDescending(e => e.count).Take(12)
@@ -516,10 +577,7 @@ namespace Valheim_Serverside.Features
 
 		private static void Fault(Exception e)
 		{
-			if (s_errors++ < 5)
-			{
-				ServersidePlugin.logger.LogWarning($"RPC census: {e.GetType().Name}: {e.Message}");
-			}
+			s_faults.Warn($"{e.GetType().Name}: {e.Message}");
 		}
 	}
 }
