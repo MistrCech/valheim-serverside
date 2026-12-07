@@ -19,7 +19,7 @@ namespace Valheim_Serverside
 	*/
 	public static class VanillaDrift
 	{
-		public const string ReviewedForGameVersion = "1.0.15";
+		public const string ReviewedForGameVersion = "1.0.32";
 
 		private static readonly Dictionary<MethodBase, string[]> Expected = new Dictionary<MethodBase, string[]>
 		{
@@ -64,6 +64,34 @@ namespace Valheim_Serverside
 			{ AccessTools.Method(typeof(Ship), "UpdateOwner"), new[] {
 				"Ship::GetNewOwnerID", "Ship::IsPlayerInBoat", "Ship::RefreshPlayerList", "ZDO::SetOwner",
 				"ZLog::Log", "ZNetView::GetZDO", "ZNetView::IsOwner", "ZNetView::IsValid",
+			} },
+			// Not replaced, but relied on line by line: the guards on what a player's game sends (the ward guard's claims, the item
+			// ledger, the portal lock, the guardian stones, Core's "what an object is") stand around these and count on their order:
+			// owner, revisions and position first, then Deserialize, then AddIfPortal.
+			{ AccessTools.Method(typeof(ZDOMan), "RPC_ZDOData"), new[] {
+				"PeerZDOInfo::.ctor", "ZDO::Deserialize", "ZDO::get_DataRevision", "ZDO::get_OwnerRevision", "ZDO::GetPrefab",
+				"ZDO::InternalSetPosition", "ZDO::InvalidateSector", "ZDO::set_DataRevision", "ZDO::set_OwnerRevision",
+				"ZDO::SetOwner", "ZDO::SetOwnerInternal", "ZDOID::IsNone", "ZDOMan::AddIfPortal", "ZDOMan::CreateNewZDO",
+				"ZDOMan::DestroyZDO", "ZDOMan::FindPeer", "ZDOMan::GetZDO", "ZLog::Log", "ZNet::get_instance", "ZNet::IsServer",
+				"ZPackage::.ctor", "ZPackage::ReadInt", "ZPackage::ReadLong", "ZPackage::ReadPackage", "ZPackage::ReadUInt",
+				"ZPackage::ReadUShort", "ZPackage::ReadVector3", "ZPackage::ReadZDOID",
+			} },
+			{ AccessTools.Method(typeof(ZDO), "Deserialize"), new[] {
+				"ZDO::IsFlagSet", "ZDO::set_Distant", "ZDO::set_Persistent", "ZDO::set_Type", "ZDODataHelper::ReadData",
+				"ZDOExtraData::SetConnection", "ZPackage::ReadByte", "ZPackage::ReadInt", "ZPackage::ReadUShort",
+				"ZPackage::ReadVector3", "ZPackage::ReadZDOID",
+			} },
+			{ AccessTools.Method(typeof(ZDOMan), "RPC_DestroyZDO"), new[] {
+				"ZDOMan::HandleDestroyedZDO", "ZPackage::ReadInt", "ZPackage::ReadZDOID",
+			} },
+			{ AccessTools.Method(typeof(ZDOMan), "RemoveOrphanNonPersistentZDOS"), new[] {
+				"ZDO::get_Persistent", "ZDO::GetOwner", "ZDO::HasOwner", "ZDO::SetOwner", "ZDOMan::DestroyZDO",
+				"ZDOMan::IsPeerConnected", "ZLog::Log",
+			} },
+			// Not replaced, but answered in its place for one player at a time (LocationIcons).
+			{ AccessTools.Method(typeof(ZoneSystem), "SendLocationIcons"), new[] {
+				"ZoneSystem::GetLocationIcons", "ZPackage::.ctor", "ZPackage::Write", "ZRoutedRpc::get_instance",
+				"ZRoutedRpc::InvokeRoutedRPC",
 			} },
 		};
 
