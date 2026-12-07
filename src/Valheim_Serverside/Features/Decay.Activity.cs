@@ -70,12 +70,7 @@ namespace Valheim_Serverside.Features
 
 		private static long PlayerId(ZNetPeer peer)
 		{
-			if (peer == null || peer.m_characterID.IsNone())
-			{
-				return 0L;
-			}
-			ZDO character = ZDOMan.instance.GetZDO(peer.m_characterID);
-			return character != null ? character.GetLong(ZDOVars.s_playerID, 0L) : 0L;
+			return Peers.PlayerId(peer);
 		}
 
 		private static int PermittedKey(int i)

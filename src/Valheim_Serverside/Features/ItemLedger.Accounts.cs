@@ -33,7 +33,7 @@ namespace Valheim_Serverside.Features
 			{
 				return null;
 			}
-			ZDO character = ZDOMan.instance.GetZDO(peer.m_characterID);
+			ZDO character = Peers.Character(peer);
 			long id = character != null ? character.GetLong(ZDOVars.s_playerID, 0L) : 0L;
 			if (id == 0L)
 			{

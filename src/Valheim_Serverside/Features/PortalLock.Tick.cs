@@ -99,7 +99,7 @@ namespace Valheim_Serverside.Features
 			// A player standing at a portal that they see unconnected for want of a place on a ward is told why.
 			foreach (ZNetPeer peer in peers.Values)
 			{
-				ZDO character = peer.IsReady() && !peer.m_characterID.IsNone() ? ZDOMan.instance.GetZDO(peer.m_characterID) : null;
+				ZDO character = peer.IsReady() ? Peers.Character(peer) : null;
 				if (character == null)
 				{
 					continue;

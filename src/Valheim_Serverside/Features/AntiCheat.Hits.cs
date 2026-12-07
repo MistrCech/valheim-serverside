@@ -165,7 +165,7 @@ namespace Valheim_Serverside.Features
 					continue;
 				}
 				ZNetPeer peer = ZNet.instance.GetPeer(f.user);
-				ZDO character = peer != null ? ZDOMan.instance.GetZDO(peer.m_characterID) : null;
+				ZDO character = Peers.Character(peer);
 				if (peer == null || character == null || ModeOf(Rule.Unhurt) == Mode.Off)
 				{
 					f.pending.Clear();

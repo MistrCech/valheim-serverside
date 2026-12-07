@@ -60,7 +60,10 @@ namespace Valheim_Serverside.Features
 			Dictionary<ZDOID, ZNetPeer> byCharacter = new Dictionary<ZDOID, ZNetPeer>();
 			foreach (ZNetPeer peer in ZNet.instance.GetPeers())
 			{
-				byCharacter[peer.m_characterID] = peer;
+				if (Peers.OwnsCharacter(peer))
+				{
+					byCharacter[peer.m_characterID] = peer;
+				}
 			}
 			int least = int.MaxValue;
 			foreach (Player player in players)

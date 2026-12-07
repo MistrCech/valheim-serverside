@@ -38,7 +38,7 @@ namespace Valheim_Serverside.Features
 				{
 					continue;
 				}
-				ZDO character = ZDOMan.instance.GetZDO(peer.m_characterID);
+				ZDO character = Peers.Character(peer);
 				Account account = character != null ? AccountOf(peer.m_uid) : null;
 				if (account == null)
 				{

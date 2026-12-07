@@ -240,7 +240,7 @@ namespace Valheim_Serverside.Features
 			{
 				return true;
 			}
-			ZDO character = ZDOMan.instance.GetZDO(peer.m_characterID);
+			ZDO character = Peers.Character(peer);
 			return character == null || Vector3.Distance(character.GetPosition(), pos) > max;
 		}
 

@@ -97,7 +97,7 @@ namespace Valheim_Serverside.Features
 		// The peer's own character: the id carries the session of the game that plays it (what another game made says nothing about this one).
 		private static bool Own(ZNetPeer peer)
 		{
-			return peer != null && !peer.m_characterID.IsNone() && peer.m_characterID.UserID == peer.m_uid;
+			return Peers.OwnsCharacter(peer);
 		}
 
 		private static ZNetPeer PeerOfCharacter(ZDOID id)

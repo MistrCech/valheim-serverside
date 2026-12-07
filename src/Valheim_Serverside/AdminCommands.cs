@@ -59,7 +59,7 @@ namespace Valheim_Serverside
 				return $"No item '{itemName}'.{Suggest(itemName)}";
 			}
 			amount = Mathf.Clamp(amount, 1, Mathf.Max(1, PluginConfiguration.Configuration.maxGiveAmount.Value));
-			ZDO character = ZDOMan.instance.GetZDO(target.m_characterID);
+			ZDO character = Peers.Character(target);
 			Vector3 origin = (character != null ? character.GetPosition() : target.GetRefPos()) + Vector3.up * 1.5f;
 			int maxStack = Mathf.Max(1, prefab.GetComponent<ItemDrop>().m_itemData.m_shared.m_maxStackSize);
 			int stacks = 0;
@@ -110,7 +110,7 @@ namespace Valheim_Serverside
 			{
 				return $"No event '{name}'. Events: {Events()}";
 			}
-			ZDO character = ZDOMan.instance.GetZDO(target.m_characterID);
+			ZDO character = Peers.Character(target);
 			Vector3 at = character != null ? character.GetPosition() : target.GetRefPos();
 			RandEventSystem.instance.SetRandomEventByName(name, at);
 			string result = $"{byWhom} started event {name} at {target.m_playerName} ({at.x:0},{at.z:0})";
@@ -165,7 +165,7 @@ namespace Valheim_Serverside
 		// Where the player's character is, as the server last heard from their game.
 		public static Vector3 PositionOf(ZNetPeer peer)
 		{
-			ZDO character = ZDOMan.instance.GetZDO(peer.m_characterID);
+			ZDO character = Peers.Character(peer);
 			return character != null ? character.GetPosition() : peer.GetRefPos();
 		}
 
@@ -181,7 +181,7 @@ namespace Valheim_Serverside
 			List<string> sent = new List<string>();
 			foreach (ZNetPeer peer in players)
 			{
-				ZDO character = ZDOMan.instance.GetZDO(peer.m_characterID);
+				ZDO character = Peers.Character(peer);
 				Vector3 from = character != null ? character.GetPosition() : peer.GetRefPos();
 				Quaternion rotation = facing ?? (character != null ? character.GetRotation() : Quaternion.identity);
 				Features.AntiCheat.ServerMoved(peer.m_uid, to);
@@ -214,7 +214,7 @@ namespace Valheim_Serverside
 					s_moves.Remove(move);
 					continue;
 				}
-				ZDO character = ZDOMan.instance.GetZDO(peer.m_characterID);
+				ZDO character = Peers.Character(peer);
 				Vector3 at = character != null ? character.GetPosition() : peer.GetRefPos();
 				bool there = new Vector2(at.x - move.to.x, at.z - move.to.z).magnitude < ArrivedMetres;
 				if (there && since >= move.settle)
@@ -243,7 +243,7 @@ namespace Valheim_Serverside
 			}
 			return string.Join("; ", players.Select(peer =>
 			{
-				ZDO character = ZDOMan.instance.GetZDO(peer.m_characterID);
+				ZDO character = Peers.Character(peer);
 				Vector3 at = character != null ? character.GetPosition() : peer.GetRefPos();
 				string place = Character.InInterior(at) ? "in a dungeon" : WorldGenerator.instance != null ? WorldGenerator.instance.GetBiome(at).ToString() : "";
 				string health = character != null ? $", health {character.GetFloat(ZDOVars.s_health):0} of {character.GetFloat(ZDOVars.s_maxHealth):0}" : ", no character yet";
@@ -254,7 +254,7 @@ namespace Valheim_Serverside
 		// Health only: the game has no message for another's stamina. Their game adds it, up to their maximum, unless they are dead.
 		public static string Heal(ZNetPeer target, float amount, string byWhom)
 		{
-			ZDO character = ZDOMan.instance.GetZDO(target.m_characterID);
+			ZDO character = Peers.Character(target);
 			if (character == null)
 			{
 				return $"{target.m_playerName} has no character yet";
@@ -291,7 +291,7 @@ namespace Valheim_Serverside
 			}
 			amount = Mathf.Clamp(amount, 1, Mathf.Max(1, PluginConfiguration.Configuration.maxSpawnAmount.Value));
 			level = Mathf.Clamp(level, 1, 9);
-			ZDO character = ZDOMan.instance.GetZDO(target.m_characterID);
+			ZDO character = Peers.Character(target);
 			Vector3 at = character != null ? character.GetPosition() : target.GetRefPos();
 			Quaternion facing = character != null ? character.GetRotation() : Quaternion.identity;
 			Vector3 origin = at + facing * Vector3.forward * 3f + Vector3.up;

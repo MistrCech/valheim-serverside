@@ -258,7 +258,7 @@ namespace Valheim_Serverside.Features
 			{
 				return false;
 			}
-			ZDO character = peer.m_characterID.IsNone() ? null : ZDOMan.instance.GetZDO(peer.m_characterID);
+			ZDO character = Peers.Character(peer);
 			if (character == null || character.GetLong(ZDOVars.s_playerID, 0L) != session.id)
 			{
 				return false;
@@ -290,7 +290,7 @@ namespace Valheim_Serverside.Features
 
 		private static void TryDecide(ZNetPeer peer, Session session)
 		{
-			ZDO character = peer.m_characterID.IsNone() ? null : ZDOMan.instance.GetZDO(peer.m_characterID);
+			ZDO character = Peers.Character(peer);
 			long id = character != null ? character.GetLong(ZDOVars.s_playerID, 0L) : 0L;
 			if (id == 0L)
 			{

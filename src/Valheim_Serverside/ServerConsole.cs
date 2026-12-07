@@ -313,7 +313,7 @@ namespace Valheim_Serverside
 					problem = moverProblem;
 					continue;
 				}
-				ZDO character = ZDOMan.instance.GetZDO(dest.m_characterID);
+				ZDO character = Peers.Character(dest);
 				Quaternion? facing = character != null ? character.GetRotation() : (Quaternion?)null;
 				return AdminCommands.Teleport(movers, AdminCommands.PositionOf(dest) + Vector3.up * 0.3f, facing, dest.m_playerName, "console");
 			}

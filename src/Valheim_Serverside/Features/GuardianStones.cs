@@ -416,7 +416,7 @@ namespace Valheim_Serverside.Features
 		// A player standing at a stone that holds a trophy they may not use is told why.
 		private static void Tell(ZNetPeer peer, int beaten)
 		{
-			ZDO character = ZDOMan.instance.GetZDO(peer.m_characterID);
+			ZDO character = Peers.Character(peer);
 			if (string.IsNullOrEmpty(Configuration.guardianStonesMessage.Value) || character == null)
 			{
 				return;

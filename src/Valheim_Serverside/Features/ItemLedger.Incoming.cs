@@ -211,7 +211,7 @@ namespace Valheim_Serverside.Features
 				return;
 			}
 			ZNetPeer peer = ZNet.instance.GetPeer(owner);
-			ZDO character = peer != null && !peer.m_characterID.IsNone() ? ZDOMan.instance.GetZDO(peer.m_characterID) : null;
+			ZDO character = Peers.Character(peer);
 			Vector3 player = character != null ? character.GetPosition() : peer != null ? peer.m_refPos : zdo.GetPosition();
 			if (Vector3.Distance(player, zdo.GetPosition()) > PickupReach)
 			{
@@ -492,7 +492,7 @@ namespace Valheim_Serverside.Features
 				return false;
 			}
 			ZNetPeer peer = ZNet.instance.GetPeer(sender);
-			ZDO character = peer != null && !peer.m_characterID.IsNone() ? ZDOMan.instance.GetZDO(peer.m_characterID) : null;
+			ZDO character = Peers.Character(peer);
 			Vector3 player = character != null ? character.GetPosition() : peer != null ? peer.m_refPos : zdo.GetPosition();
 			return Vector3.Distance(player, zdo.GetPosition()) > 25f;
 		}
