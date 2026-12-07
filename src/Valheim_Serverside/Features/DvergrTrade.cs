@@ -181,8 +181,7 @@ namespace Valheim_Serverside.Features
 		private static readonly HashSet<string> s_logged = new HashSet<string>();
 		private static float s_nextWardTick;
 		private static float s_nextStandTick;
-		private static int s_errors;
-		private static float s_errorsSince;
+		private static readonly FaultLog s_faults = new FaultLog("DvergrTrade");
 		private static int s_rayMask = -1;
 		private static int s_boxMask = -1;
 		private static readonly Vector3 s_chestHalf = new Vector3(0.9f, 0.5f, 0.7f);

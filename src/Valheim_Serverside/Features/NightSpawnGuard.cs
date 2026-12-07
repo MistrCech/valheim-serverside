@@ -52,7 +52,7 @@ namespace Valheim_Serverside.Features
 
 		private static readonly List<KeyValuePair<SpawnSystem.SpawnData, string>> s_heldBack = new List<KeyValuePair<SpawnSystem.SpawnData, string>>();
 		private static readonly HashSet<string> s_logged = new HashSet<string>();
-		private static int s_errors;
+		private static readonly FaultLog s_faults = new FaultLog("Night spawn guard", 5);
 
 		// The least progressed player in the zone decides; one the server cannot match to a peer counts as having beaten nothing.
 		private static int LeastBeaten(List<Player> players)
@@ -126,10 +126,7 @@ namespace Valheim_Serverside.Features
 				catch (Exception e)
 				{
 					Restore();
-					if (s_errors++ < 5)
-					{
-						ServersidePlugin.logger.LogWarning($"Night spawn guard: {e}");
-					}
+					s_faults.Warn(e);
 				}
 			}
 

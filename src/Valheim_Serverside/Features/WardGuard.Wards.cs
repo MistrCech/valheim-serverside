@@ -297,19 +297,10 @@ namespace Valheim_Serverside.Features
 			return true;
 		}
 
-		private static float s_errorsSince;
 
 		private static void Fault(Exception e)
 		{
-			if (Time.realtimeSinceStartup - s_errorsSince > 900f)
-			{
-				s_errorsSince = Time.realtimeSinceStartup;
-				s_errors = 0;
-			}
-			if (s_errors++ < 20)
-			{
-				ServersidePlugin.logger.LogWarning($"Ward guard: {e}");
-			}
+			s_faults.Warn(e);
 		}
 	}
 }

@@ -86,7 +86,7 @@ namespace Valheim_Serverside.Features
 		private static bool s_scanned;
 		private static float s_nextScan;
 		private static float s_nextTick;
-		private static int s_errors;
+		private static readonly FaultLog s_faults = new FaultLog("Portal lock");
 
 		private struct Sent
 		{

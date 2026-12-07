@@ -83,7 +83,7 @@ namespace Valheim_Serverside.Features
 		private static readonly int s_requestOwn = "RPC_RequestOwn".GetStableHashCode();
 		private static ZNetPeer s_receivingFrom;
 		private static float s_nextTick;
-		private static int s_errors;
+		private static readonly FaultLog s_faults = new FaultLog("Guardian stones");
 
 		private static bool Ready()
 		{
@@ -322,10 +322,7 @@ namespace Valheim_Serverside.Features
 				// back and raises the revision, so every game gets the server's copy again (the sender's still empty).
 				__instance.SetOwner(ZDOMan.GetSessionID());
 				__instance.IncreaseDataRevision();
-				if (s_errors++ < 20)
-				{
-					ServersidePlugin.logger.LogWarning($"Guardian stones: {from.m_playerName} sent data for a stone they were shown empty; not taken, the stone keeps its trophy and stays the server's");
-				}
+				s_faults.Warn($"{from.m_playerName} sent data for a stone they were shown empty; not taken, the stone keeps its trophy and stays the server's");
 				return false;
 			}
 		}
@@ -453,10 +450,7 @@ namespace Valheim_Serverside.Features
 
 		private static void Fault(Exception e)
 		{
-			if (s_errors++ < 20)
-			{
-				ServersidePlugin.logger.LogWarning($"Guardian stones: {e}");
-			}
+			s_faults.Warn(e);
 		}
 	}
 }

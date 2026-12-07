@@ -71,7 +71,7 @@ namespace Valheim_Serverside.Features
 		private static readonly List<ZDOID> s_gone = new List<ZDOID>();
 		private static float s_next;
 		private static string s_path;
-		private static int s_errors;
+		private static readonly FaultLog s_faults = new FaultLog("Death log");
 
 		private static bool On()
 		{
@@ -80,10 +80,7 @@ namespace Valheim_Serverside.Features
 
 		private static void Fault(Exception e)
 		{
-			if (s_errors++ < 20)
-			{
-				ServersidePlugin.logger.LogWarning($"Death log: {e}");
-			}
+			s_faults.Warn(e);
 		}
 
 		// ---- people -------------------------------------------------------------------------------------------------------

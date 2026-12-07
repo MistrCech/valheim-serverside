@@ -44,7 +44,7 @@ namespace Valheim_Serverside.Features
 		private static string s_path;
 		private static bool s_loaded, s_dirty, s_announced;
 		private static float s_nextTick, s_nextSave;
-		private static int s_errors;
+		private static readonly FaultLog s_faults = new FaultLog("Location icons", 5);
 
 		private static long PlayerOf(ZNetPeer peer)
 		{
@@ -126,10 +126,7 @@ namespace Valheim_Serverside.Features
 				}
 				catch (Exception e)
 				{
-					if (s_errors++ < 5)
-					{
-						ServersidePlugin.logger.LogWarning($"Location icons: {e}");
-					}
+					s_faults.Warn(e);
 					return true;
 				}
 			}

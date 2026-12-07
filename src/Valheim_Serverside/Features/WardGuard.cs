@@ -187,7 +187,7 @@ namespace Valheim_Serverside.Features
 		private static readonly List<Pending> s_goneSaplings = new List<Pending>();
 		private static readonly List<Pending> s_newCrops = new List<Pending>();
 		private static int s_cropErrors;
-		private static int s_errors;
+		private static readonly FaultLog s_faults = new FaultLog("Ward guard");
 		private static readonly List<int> s_permittedKeys = new List<int>();
 		private static readonly Dictionary<string, float> s_rate = new Dictionary<string, float>();
 		private static readonly Dictionary<string, int> s_counts = new Dictionary<string, int>();

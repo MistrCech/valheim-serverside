@@ -239,10 +239,7 @@ namespace Valheim_Serverside.Features
 
 		private static void Fault(Exception e)
 		{
-			if (s_errors++ < 20)
-			{
-				ServersidePlugin.logger.LogWarning($"Portal lock: {e}");
-			}
+			s_faults.Warn(e);
 		}
 	}
 }

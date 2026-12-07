@@ -343,8 +343,7 @@ namespace Valheim_Serverside.Features
 		private static int s_unattributed;
 		private static float s_nextPlayers;
 		private static float s_nextFlush;
-		private static float s_errorsSince;
-		private static int s_errors;
+		private static readonly FaultLog s_faults = new FaultLog("Anti-cheat");
 
 		// ---- the feed ---------------------------------------------------------------------------------------------------
 

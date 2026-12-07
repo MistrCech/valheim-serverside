@@ -38,7 +38,7 @@ namespace Valheim_Serverside.Features
 		private static readonly Regex s_fileName = new Regex(@"^\d{4}-\d{2}-\d{2}\.jsonl$", RegexOptions.Compiled);
 		private static readonly UTF8Encoding s_utf8 = new UTF8Encoding(false);
 
-		private static int s_errors;
+		private static readonly FaultLog s_faults = new FaultLog("Activity log");
 		private static bool s_started, s_quitHooked;
 		private static float s_next;
 		private static string s_dir, s_today;
@@ -61,10 +61,7 @@ namespace Valheim_Serverside.Features
 
 		private static void Fault(Exception e)
 		{
-			if (s_errors++ < 20)
-			{
-				ServersidePlugin.logger.LogWarning($"Activity log: {e}");
-			}
+			s_faults.Warn(e);
 		}
 
 		// ---- people -------------------------------------------------------------------------------------------------------

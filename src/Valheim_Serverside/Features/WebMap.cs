@@ -67,7 +67,8 @@ namespace Valheim_Serverside.Features
 		private static string s_dir, s_publicDir;
 		private static bool s_failed, s_loaded, s_announced, s_indexDirty;
 		private static float s_nextExplore, s_nextLive, s_nextPlaces, s_nextSave, s_nextBases;
-		private static int s_errors, s_pass;
+		private static int s_pass;
+		private static readonly FaultLog s_faults = new FaultLog("Web map", 5);
 
 		// The squares of pieces: the last complete count, and the one being made.
 		private static Dictionary<long, int> s_bases;
@@ -132,10 +133,7 @@ namespace Valheim_Serverside.Features
 		{
 			while (s_messages.TryDequeue(out string message))
 			{
-				if (s_errors++ < 5)
-				{
-					ServersidePlugin.logger.LogWarning($"Web map: {message}");
-				}
+				s_faults.Warn(message);
 			}
 			// A map the writer could not write comes back, to be written again with whatever the account has done since (the account may
 			// have let go of it, or read the old file again, in the meantime).
