@@ -43,7 +43,8 @@ namespace Valheim_Serverside.Features
 			public ZDOID id;
 			public long target;
 			public Type component;
-			public string method;
+			public string method;   // the handler, run by reflection on the server
+			public string rpc;      // the name the handler is registered under, sent to the owner
 			public object[] args;   // without the sender
 			public float since;
 		}
@@ -53,7 +54,7 @@ namespace Valheim_Serverside.Features
 		private static bool s_replaying;
 
 		// True when the hit was taken over: the caller skips the vanilla handler.
-		private static bool TakeOver(ZNetView nview, Type component, string method, HitData hit, params object[] args)
+		private static bool TakeOver(ZNetView nview, Type component, string method, string rpc, HitData hit, params object[] args)
 		{
 			if (s_replaying || hit == null || !ZNet.instance || !ZNet.instance.IsServer() || nview == null || !nview.IsValid())
 			{
@@ -81,7 +82,7 @@ namespace Valheim_Serverside.Features
 				return false;
 			}
 			ForceSend(target, zdo.m_uid);
-			s_pending.Add(new Pending { id = zdo.m_uid, target = target, component = component, method = method, args = args, since = Time.time });
+			s_pending.Add(new Pending { id = zdo.m_uid, target = target, component = component, method = method, rpc = rpc, args = args, since = Time.time });
 			return true;
 		}
 
@@ -153,7 +154,7 @@ namespace Valheim_Serverside.Features
 					if (KnowsOwner(p.target, zdo))
 					{
 						object[] parameters = p.args;
-						ZRoutedRpc.instance.InvokeRoutedRPC(p.target, p.id, p.method, parameters);
+						ZRoutedRpc.instance.InvokeRoutedRPC(p.target, p.id, p.rpc, parameters);
 					}
 					else if (ZNet.instance.GetPeer(p.target) == null || Time.time - p.since > GiveUpSeconds)
 					{
@@ -217,7 +218,7 @@ namespace Valheim_Serverside.Features
 		{
 			static bool Prefix(TreeBase __instance, HitData hit)
 			{
-				return !TakeOver(__instance.m_nview, typeof(TreeBase), "RPC_Damage", hit, hit);
+				return !TakeOver(__instance.m_nview, typeof(TreeBase), "RPC_Damage", "RPC_Damage", hit, hit);
 			}
 		}
 
@@ -226,7 +227,7 @@ namespace Valheim_Serverside.Features
 		{
 			static bool Prefix(TreeLog __instance, HitData hit)
 			{
-				return !TakeOver(__instance.m_nview, typeof(TreeLog), "RPC_Damage", hit, hit);
+				return !TakeOver(__instance.m_nview, typeof(TreeLog), "RPC_Damage", "RPC_Damage", hit, hit);
 			}
 		}
 
@@ -235,7 +236,7 @@ namespace Valheim_Serverside.Features
 		{
 			static bool Prefix(MineRock __instance, HitData hit, int hitAreaIndex)
 			{
-				return !TakeOver(__instance.m_nview, typeof(MineRock), "RPC_Hit", hit, hit, hitAreaIndex);
+				return !TakeOver(__instance.m_nview, typeof(MineRock), "RPC_Hit", "Hit", hit, hit, hitAreaIndex);
 			}
 		}
 
@@ -244,7 +245,7 @@ namespace Valheim_Serverside.Features
 		{
 			static bool Prefix(MineRock5 __instance, HitData hit, int hitAreaIndex)
 			{
-				return !TakeOver(__instance.m_nview, typeof(MineRock5), "RPC_Damage", hit, hit, hitAreaIndex);
+				return !TakeOver(__instance.m_nview, typeof(MineRock5), "RPC_Damage", "RPC_Damage", hit, hit, hitAreaIndex);
 			}
 		}
 	}

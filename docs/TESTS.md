@@ -462,3 +462,20 @@ In run 1 the character's `Builds`, `CraftsOrUpgrades` and `Jumps` went up (thing
 the reported bug. In run 2 trees and logs behaved as usual (hits registered, logs fell and broke, wood dropped), and the server log
 showed no exception. Not tested here: rocks (`MineRock`, `MineRock5`, the same handover) and two players hitting one object at once
 (the second player's hit, sent to the server before their game hears of the new owner, is passed on to the owner).
+
+Retested by the maintainer on 7 December 2026: game 1.0.32, a dedicated server on Linux with this plugin, Resource Regrowth 0.9.5, the
+live server's configs (anti-cheat, ward guard, item ledger on) and a copy of its world, and a BepInEx bot client joined as an ordinary
+player (not an admin). Stats were read from the bot's player profile after each hit.
+
+| Run | Build | Hit | MineHits | Mines | TreeChops / Tree | LogChops / Logs |
+|---|---|---|---|---|---|---|
+| A | 1.36.1 | trees, logs, a MineRock5 | 0 | 0 | 0 / 0 | 0 / 0 |
+| B | the PR as sent | 8 areas of a MineRock5, 1 hit each | +8 | +8 | | |
+| B | the PR as sent | 3 small hits on a `MineRock_Copper` | +2 | | | |
+| C | with the RPC name fixed | 3 small hits on a `MineRock_Copper`, then one that broke the area | +4 | +1 | | |
+| C | with the RPC name fixed | 4 beeches felled, 5 hits on their logs | | | +4 / +4 | +5 / +5 |
+
+In run B the first hit on the `MineRock_Copper`, the one that handed it over, was lost: the bot's game logged `Failed to find rpc method
+-770809673`, the hash of `RPC_Hit`, as `MineRock` registers its handler as `Hit`; the area's health went 20, 18, 16 over three hits.
+The fix keeps the handler's name (run on the server by reflection) and the RPC name (sent to the owner) apart. In run C the health went
+20, 18, 16, 14 and every hit counted. No exception on the server in any run; the guard log had no line about the bot's hits.
