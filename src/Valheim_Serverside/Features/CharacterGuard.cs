@@ -87,8 +87,8 @@ namespace Valheim_Serverside.Features
 		private static float s_nextSnapshot;
 		// The known list could not be read: the guard stays off until the server restarts, and the file is left alone.
 		private static bool s_failed;
-		private static int s_warnings;
-		private static float s_warningsSince;
+		// At most 20 in a quarter of an hour, so a fault that repeats stays visible without flooding the log.
+		private static readonly FaultLog s_faults = new FaultLog("Character guard");
 
 		private const float SettleSeconds = 3f;
 		private const float EventsWaitSeconds = 20f;
@@ -216,7 +216,7 @@ namespace Valheim_Serverside.Features
 				}
 				catch (Exception e)
 				{
-					Warn($"could not check {peer.m_playerName}", e);
+					s_faults.Warn($"could not check {peer.m_playerName}", e);
 				}
 			}
 			foreach (ZNetPeer gone in s_sessions.Keys.Where(p => !ZNet.instance.GetPeers().Contains(p)).ToList())
@@ -242,7 +242,7 @@ namespace Valheim_Serverside.Features
 				}
 				catch (Exception e)
 				{
-					Warn($"could not note what {kv.Key.m_playerName} wears", e);
+					s_faults.Warn($"could not note what {kv.Key.m_playerName} wears", e);
 				}
 			}
 			if (changed)
@@ -271,21 +271,6 @@ namespace Valheim_Serverside.Features
 			record.progress = progress;
 			record.lastSeen = DateTime.UtcNow;
 			return changed;
-		}
-
-		// At most 20 in a quarter of an hour, so a fault that repeats stays visible without flooding the log.
-		private static void Warn(string what, Exception e)
-		{
-			float now = Time.realtimeSinceStartup;
-			if (now - s_warningsSince > 900f)
-			{
-				s_warningsSince = now;
-				s_warnings = 0;
-			}
-			if (s_warnings++ < 20)
-			{
-				ServersidePlugin.logger.LogWarning($"Character guard: {what}: {e}");
-			}
 		}
 
 		private static void TryDecide(ZNetPeer peer, Session session)
@@ -763,7 +748,7 @@ namespace Valheim_Serverside.Features
 			}
 			catch (Exception e)
 			{
-				Warn($"could not note what everyone wears at {when}", e);
+				s_faults.Warn($"could not note what everyone wears at {when}", e);
 			}
 		}
 
@@ -788,7 +773,7 @@ namespace Valheim_Serverside.Features
 				}
 				catch (Exception e)
 				{
-					Warn($"could not note what {peer?.m_playerName} wore when leaving", e);
+					s_faults.Warn($"could not note what {peer?.m_playerName} wore when leaving", e);
 				}
 			}
 		}

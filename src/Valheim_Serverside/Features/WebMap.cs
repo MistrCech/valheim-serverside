@@ -251,21 +251,6 @@ namespace Valheim_Serverside.Features
 			return n;
 		}
 
-		// A name for the tab separated index: no control character, no line separator of any kind.
-		private static string Clean(string text)
-		{
-			if (string.IsNullOrEmpty(text))
-			{
-				return "";
-			}
-			StringBuilder clean = new StringBuilder(text.Length);
-			foreach (char c in text)
-			{
-				clean.Append(c < ' ' || c == '\u007f' || c == '\u0085' || c == '\u2028' || c == '\u2029' ? ' ' : c);
-			}
-			return clean.ToString();
-		}
-
 		private static bool SafeKey(string key)
 		{
 			if (string.IsNullOrEmpty(key) || key.Length > 64)
@@ -446,7 +431,7 @@ namespace Valheim_Serverside.Features
 				}
 				account.seen = s_pass;
 				Ensure(account);
-				string name = Clean(peer.m_playerName);
+				string name = Peers.CleanName(peer.m_playerName, "");
 				if (account.name != name)
 				{
 					account.name = name;
