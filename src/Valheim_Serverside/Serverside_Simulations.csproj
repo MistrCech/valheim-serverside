@@ -114,6 +114,10 @@
     <Compile Include="Features\Compat_ValheimCommunityPatch.cs" />
     <Compile Include="Features\DungeonLoadGuard.cs" />
     <Compile Include="Features\CharacterGuard.cs" />
+    <Compile Include="Features\CharacterGuard.Tick.cs" />
+    <Compile Include="Features\CharacterGuard.Rules.cs" />
+    <Compile Include="Features\CharacterGuard.File.cs" />
+    <Compile Include="Features\CharacterGuard.Admin.cs" />
     <Compile Include="Features\ItemLedger.cs" />
     <Compile Include="Features\ItemLedger.Setup.cs" />
     <Compile Include="Features\ItemLedger.Accounts.cs" />
@@ -160,6 +164,8 @@
     <Compile Include="Features\AntiCheat.Skills.cs" />
     <Compile Include="Features\AntiCheat.StoredWorld.cs" />
     <Compile Include="Features\DeathLog.cs" />
+    <Compile Include="Features\DeathLog.Seen.cs" />
+    <Compile Include="Features\DeathLog.Death.cs" />
     <Compile Include="Features\ActivityLog.cs" />
     <Compile Include="Features\ActivityLog.Sessions.cs" />
     <Compile Include="Features\ActivityLog.Tick.cs" />
@@ -168,11 +174,19 @@
     <Compile Include="Features\ActivityLog.Building.cs" />
     <Compile Include="Features\RpcCensus.cs" />
     <Compile Include="Features\WebMap.cs" />
+    <Compile Include="Features\WebMap.Accounts.cs" />
+    <Compile Include="Features\WebMap.Explored.cs" />
+    <Compile Include="Features\WebMap.Json.cs" />
+    <Compile Include="Features\WebMap.Tick.cs" />
     <Compile Include="Features\ServerAccess.cs" />
     <Compile Include="Features\RpcNames.cs" />
     <Compile Include="Features\Progress.cs" />
     <Compile Include="Features\NightSpawnGuard.cs" />
     <Compile Include="Features\Core.cs" />
+    <Compile Include="Features\Core.Objects.cs" />
+    <Compile Include="Features\Core.Simulation.cs" />
+    <Compile Include="Features\Core.Routing.cs" />
+    <Compile Include="Features\Core.Other.cs" />
     <Compile Include="Features\Core.Names.cs" />
     <Compile Include="Features\Core.ObjectKind.cs" />
     <Compile Include="Utils.cs" />
@@ -195,7 +209,11 @@
     <Compile Include="ConsoleInput.cs" />
     <Compile Include="VanillaDrift.cs" />
     <Compile Include="Configuration.cs" />
+    <Compile Include="Configuration.Load.cs" />
     <Compile Include="ProcessPlacement.cs" />
+    <Compile Include="ProcessPlacement.Topology.cs" />
+    <Compile Include="ProcessPlacement.Load.cs" />
+    <Compile Include="ProcessPlacement.Applying.cs" />
     <Compile Include="ServersidePlugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
