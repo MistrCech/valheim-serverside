@@ -178,6 +178,7 @@
     <Compile Include="Utils.cs" />
     <Compile Include="Peers.cs" />
     <Compile Include="FaultLog.cs" />
+    <Compile Include="Files.cs" />
     <Compile Include="Patching.cs" />
     <Compile Include="Features\MaxObjectsPerFrame.cs" />
     <Compile Include="Features\Networking.cs" />

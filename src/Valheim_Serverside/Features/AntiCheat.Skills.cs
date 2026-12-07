@@ -304,13 +304,7 @@ namespace Valheim_Serverside.Features
 						string.Join(",", a.first.OrderBy(kv => kv.Key).Select(kv => $"{(Skills.SkillType)kv.Key}={kv.Value.ToString("0.##", CultureInfo.InvariantCulture)}:{(a.xp.TryGetValue(kv.Key, out double xp) ? xp : 0.0).ToString("0.###", CultureInfo.InvariantCulture)}")),
 					}));
 				}
-				string temp = s_skillsPath + ".tmp";
-				File.WriteAllLines(temp, lines);
-				if (File.Exists(s_skillsPath))
-				{
-					File.Delete(s_skillsPath);
-				}
-				File.Move(temp, s_skillsPath);
+				Files.WriteAllLines(s_skillsPath, lines);
 			}
 			catch (Exception e)
 			{

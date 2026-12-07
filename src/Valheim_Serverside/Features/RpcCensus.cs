@@ -481,12 +481,7 @@ namespace Valheim_Serverside.Features
 					lines.Add(string.Join("\t", who[0], who[1], e.hash.ToString(CultureInfo.InvariantCulture), named, e.kind, (e.target ?? "-").Replace('\t', ' '),
 						e.count.ToString(CultureInfo.InvariantCulture), e.bytes.ToString(CultureInfo.InvariantCulture), Stamp(e.first), Stamp(e.last), e.sample.Replace('\t', ' ')));
 				}
-				File.WriteAllLines(s_path + ".tmp", lines);
-				if (File.Exists(s_path))
-				{
-					File.Delete(s_path);
-				}
-				File.Move(s_path + ".tmp", s_path);
+				Files.WriteAllLines(s_path, lines);
 				s_dirty = false;
 			}
 			catch (Exception e)

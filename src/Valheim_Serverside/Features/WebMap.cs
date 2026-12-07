@@ -159,39 +159,11 @@ namespace Valheim_Serverside.Features
 			}
 		}
 
-		private static void Replace(string temporary, string path)
-		{
-			for (int attempt = 0; ; attempt++)
-			{
-				try
-				{
-					if (File.Exists(path))
-					{
-						File.Replace(temporary, path, null);
-					}
-					else
-					{
-						File.Move(temporary, path);
-					}
-					return;
-				}
-				catch (IOException)
-				{
-					// A reader has the old file open (a web server on Windows): once more, then the next round.
-					if (attempt >= 2)
-					{
-						throw;
-					}
-					Thread.Sleep(100);
-				}
-			}
-		}
-
 		private static void WriteText(string path, string text)
 		{
 			string temporary = path + ".tmp";
 			File.WriteAllBytes(temporary, new UTF8Encoding(false).GetBytes(text));
-			Replace(temporary, path);
+			Files.Replace(temporary, path);
 		}
 
 		private static void WriteBitset(string path, byte[] bits)
@@ -202,7 +174,7 @@ namespace Valheim_Serverside.Features
 			{
 				zip.Write(bits, 0, bits.Length);
 			}
-			Replace(temporary, path);
+			Files.Replace(temporary, path);
 		}
 
 		private static long Unix()

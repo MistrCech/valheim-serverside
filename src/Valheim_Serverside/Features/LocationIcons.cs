@@ -247,12 +247,7 @@ namespace Valheim_Serverside.Features
 						lines.Add(string.Format(CultureInfo.InvariantCulture, "{0} {1} {2}", player.Key, zone.x, zone.y));
 					}
 				}
-				File.WriteAllLines(s_path + ".tmp", lines);
-				if (File.Exists(s_path))
-				{
-					File.Delete(s_path);
-				}
-				File.Move(s_path + ".tmp", s_path);
+				Files.WriteAllLines(s_path, lines);
 				s_dirty = false;
 			}
 			catch (Exception e)

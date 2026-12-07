@@ -139,13 +139,7 @@ namespace Valheim_Serverside.Features
 				{
 					"episode", e.key, Inv((int)e.tier), Inv(Unix(e.started)), Inv((long)e.fadeSeconds), Inv(e.creator), string.Join(",", e.keepers.Select(Inv)), e.owner,
 				})));
-				string temp = s_path + ".tmp";
-				File.WriteAllLines(temp, lines);
-				if (File.Exists(s_path))
-				{
-					File.Delete(s_path);
-				}
-				File.Move(temp, s_path);
+				Files.WriteAllLines(s_path, lines);
 				if (s_saveFailing)
 				{
 					s_saveFailing = false;

@@ -651,13 +651,7 @@ namespace Valheim_Serverside.Features
 					r.wearing == null ? "-" : string.Join(" ", r.wearing), r.progress == null ? "-" : string.Join(",", r.progress),
 				}));
 			}
-			string temp = s_path + ".tmp";
-			File.WriteAllLines(temp, lines);
-			if (File.Exists(s_path))
-			{
-				File.Delete(s_path);
-			}
-			File.Move(temp, s_path);
+			Files.WriteAllLines(s_path, lines);
 		}
 
 		private static string Clean(string s)

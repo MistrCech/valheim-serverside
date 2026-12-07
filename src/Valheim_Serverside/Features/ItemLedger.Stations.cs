@@ -199,13 +199,7 @@ namespace Valheim_Serverside.Features
 					string.Join(",", a.quality.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}@{kv.Value.ToString(CultureInfo.InvariantCulture)}")),
 				}));
 			}
-			string temp = s_path + ".tmp";
-			File.WriteAllLines(temp, lines);
-			if (File.Exists(s_path))
-			{
-				File.Delete(s_path);
-			}
-			File.Move(temp, s_path);
+			Files.WriteAllLines(s_path, lines);
 		}
 
 		private static string FormatTime(DateTime t)
