@@ -12,7 +12,7 @@ using OpCodes = System.Reflection.Emit.OpCodes;
 
 namespace Valheim_Serverside.Features
 {
-	public class Core : IFeature
+	public partial class Core : IFeature
 	{
 		public bool FeatureEnabled()
 		{
