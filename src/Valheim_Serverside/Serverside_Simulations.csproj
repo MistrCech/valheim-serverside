@@ -140,6 +140,7 @@
     <Compile Include="Features\WardGuard.Vehicles.cs" />
     <Compile Include="Features\WardGuard.Terrain.cs" />
     <Compile Include="Features\WardGuard.Claims.cs" />
+    <Compile Include="Features\WardGuard.Writes.cs" />
     <Compile Include="Features\WardGuard.DestroyLog.cs" />
     <Compile Include="Features\DvergrTrade.cs" />
     <Compile Include="Features\DvergrTrade.Offers.cs" />

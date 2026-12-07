@@ -57,13 +57,16 @@ namespace Valheim_Serverside.Features
 			{
 				s_claimsFrom = null;
 				s_terrainFrom = null;
+				s_writesFrom = null;
+				s_writeTo = null;
 				s_made.Clear();
 				try
 				{
 					bool server = Configuration.wardGuardEnabled.Value && ZNet.instance && ZNet.instance.IsServer();
-					ZNetPeer from = server && (Configuration.wardGuardClaims.Value != Mode.Off || Configuration.wardGuardTerrain.Value != Mode.Off) ? __instance.FindPeer(rpc)?.m_peer : null;
+					ZNetPeer from = server && (Configuration.wardGuardClaims.Value != Mode.Off || Configuration.wardGuardTerrain.Value != Mode.Off || Configuration.wardGuardWrites.Value != Mode.Off) ? __instance.FindPeer(rpc)?.m_peer : null;
 					s_claimsFrom = Configuration.wardGuardClaims.Value != Mode.Off ? from : null;
 					s_terrainFrom = Configuration.wardGuardTerrain.Value != Mode.Off && from != null && !IsAdmin(from) ? from : null;
+					s_writesFrom = Configuration.wardGuardWrites.Value != Mode.Off && from != null && !IsAdmin(from) ? from : null;
 				}
 				catch (Exception e)
 				{
@@ -77,6 +80,8 @@ namespace Valheim_Serverside.Features
 				ZNetPeer terrain = s_terrainFrom;
 				s_claimsFrom = null;
 				s_terrainFrom = null;
+				s_writesFrom = null;
+				s_writeTo = null;
 				if (terrain != null && s_made.Count > 0)
 				{
 					try
@@ -121,6 +126,14 @@ namespace Valheim_Serverside.Features
 		{
 			static bool Prefix(ZDO __instance, long uid)
 			{
+				if (s_writeUndo)
+				{
+					return true;
+				}
+				if (s_writesFrom != null)
+				{
+					WriteNoted(__instance);
+				}
 				ZNetPeer terrain = s_terrainFrom;
 				if (terrain != null && uid == terrain.m_uid && __instance.GetOwner() != uid && !s_made.Contains(__instance))
 				{
@@ -199,6 +212,21 @@ namespace Valheim_Serverside.Features
 				if (s_claimed.Count > 0 && s_claimed.ContainsKey(__instance.m_uid))
 				{
 					return false;
+				}
+				ZNetPeer writer = s_writesFrom;
+				if (writer != null && s_writeTo != null)
+				{
+					try
+					{
+						if (!WriteAllowed(writer, __instance))
+						{
+							return false;
+						}
+					}
+					catch (Exception e)
+					{
+						Fault(e);
+					}
 				}
 				ZNetPeer terrain = s_terrainFrom;
 				if (terrain == null || __instance.GetOwner() == terrain.m_uid || s_made.Contains(__instance))

@@ -97,6 +97,7 @@ namespace PluginConfiguration
 		public static ConfigEntry<Valheim_Serverside.Features.WardGuard.Mode> wardGuardIndirectHits;
 		public static ConfigEntry<Valheim_Serverside.Features.WardGuard.Mode> wardGuardTamedAnimals;
 		public static ConfigEntry<Valheim_Serverside.Features.WardGuard.Mode> wardGuardVehicles;
+		public static ConfigEntry<Valheim_Serverside.Features.WardGuard.Mode> wardGuardWrites;
 		public static ConfigEntry<Valheim_Serverside.Features.WardGuard.Mode> wardGuardTerrain;
 		public static ConfigEntry<float> wardGuardTerrainMargin;
 
