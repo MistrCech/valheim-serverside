@@ -314,7 +314,9 @@ namespace Valheim_Serverside.Features
 			static bool Prefix(ZDO __instance)
 			{
 				ZNetPeer from = s_receivingFrom;
-				if (from == null || !s_sentEmpty.ContainsKey(new KeyValuePair<long, ZDOID>(from.m_uid, __instance.m_uid)))
+				// This runs for every object a player's game sends: the cheap questions first.
+				if (from == null || s_sentEmpty.Count == 0 || s_stones == null || !s_stones.ContainsKey(__instance.GetPrefab())
+					|| !s_sentEmpty.ContainsKey(new KeyValuePair<long, ZDOID>(from.m_uid, __instance.m_uid)))
 				{
 					return true;
 				}

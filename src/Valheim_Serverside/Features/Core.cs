@@ -462,9 +462,20 @@ namespace Valheim_Serverside.Features
 			If ZDO is no longer near the peer, release ownership. If no owner set, change ownership to said peer.
 		*/
 		{
+			private static readonly List<Vector2s> s_playerZones = new List<Vector2s>();
+
 			static bool Prefix(ZDOMan __instance, Vector3 refPosition, long uid)
 			{
 				Vector2s zone = ZoneSystem.GetZone(refPosition);
+				// Where the players are, once for all the objects below.
+				s_playerZones.Clear();
+				foreach (ZNetPeer peer in ZNet.instance.GetPeers())
+				{
+					if (peer.IsReady())
+					{
+						s_playerZones.Add(ZoneSystem.GetZone(peer.GetRefPos()));
+					}
+				}
 				List<ZDO> nearObjects = __instance.m_tempNearObjects;
 				nearObjects.Clear();
 
@@ -483,9 +494,9 @@ namespace Valheim_Serverside.Features
 					// 1.0: active-area checks take a position instead of a sector.
 					Vector3 position = zdo.GetPosition();
 					bool anyPlayerInArea = false;
-					foreach (ZNetPeer peer in ZNet.instance.GetPeers())
+					foreach (Vector2s playerZone in s_playerZones)
 					{
-						if (peer.IsReady() && ZNetScene.InActiveArea(position, ZoneSystem.GetZone(peer.GetRefPos())))
+						if (ZNetScene.InActiveArea(position, playerZone))
 						{
 							anyPlayerInArea = true;
 							break;

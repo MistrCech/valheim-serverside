@@ -77,11 +77,23 @@ namespace Valheim_Serverside.Features
 				+ (distance.IsClassic ? ", a square" : ", a circle") + ")";
 		}
 
-		// The game's own choice of icons (ZoneSystem.GetLocationIcons on the server).
+		// The game's own choice of icons (ZoneSystem.GetLocationIcons on the server). Every location of the world is looked at
+		// for it, so the answer is kept: until the game sends icons again (it does when a location with one is placed), and for
+		// half a minute at most. Not to be changed by the caller.
+		private static List<ZoneSystem.LocationInstance> s_icons;
+		private static ZoneSystem s_iconsOf;
+		private static float s_iconsAt;
+
 		private static List<ZoneSystem.LocationInstance> IconLocations()
 		{
-			return ZoneSystem.instance.m_locationInstances.Values
-				.Where(li => li.m_location != null && (li.m_location.m_iconAlways || (li.m_location.m_iconPlaced && li.m_placed))).ToList();
+			if (s_icons == null || s_iconsOf != ZoneSystem.instance || Time.time - s_iconsAt > 30f)
+			{
+				s_icons = ZoneSystem.instance.m_locationInstances.Values
+					.Where(li => li.m_location != null && (li.m_location.m_iconAlways || (li.m_location.m_iconPlaced && li.m_placed))).ToList();
+				s_iconsOf = ZoneSystem.instance;
+				s_iconsAt = Time.time;
+			}
+			return s_icons;
 		}
 
 		// What ZoneSystem.SendLocationIcons sends, for this peer's character only.
@@ -114,6 +126,7 @@ namespace Valheim_Serverside.Features
 				}
 				try
 				{
+					s_icons = null;
 					Load();
 					foreach (ZNetPeer p in ZNet.instance.GetPeers())
 					{
