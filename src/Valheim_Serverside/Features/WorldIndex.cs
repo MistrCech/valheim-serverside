@@ -241,14 +241,23 @@ namespace Valheim_Serverside.Features
 				return;
 			}
 			Add(s_sets, KindsOf(prefab), zdo.m_uid, true);
-			OnMade?.Invoke(zdo, prefab);
+			try
+			{
+				OnMade?.Invoke(zdo, prefab);
+			}
+			catch (Exception e)
+			{
+				// Inside the game's reading of a packet: the rest of the packet is still to be read.
+				s_faults.Warn(e);
+			}
 		}
 
 		// For other features that follow objects as they are made and taken away (the ward guard: who planted a crop). Made is called
 		// from the game's AddIfPortal (also with every later update of an object a player's game sends), Gone inside HandleDestroyedZDO:
-		// a handler must not throw.
+		// a handler should not throw, and one that does is logged and does not stop the game.
 		internal static event Action<ZDO, int> OnMade;
 		internal static event Action<ZDO> OnGone;
+		private static readonly FaultLog s_faults = new FaultLog("World index");
 
 		// Called by the game inside HandleDestroyedZDO: an exception here would stop the game removing the object.
 		private static void OnDestroyed(ZDO zdo)
@@ -271,7 +280,7 @@ namespace Valheim_Serverside.Features
 			}
 			catch (Exception e)
 			{
-				ServersidePlugin.logger.LogWarning($"World index: {e.Message}");
+				s_faults.Warn(e);
 			}
 		}
 

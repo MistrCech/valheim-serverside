@@ -46,7 +46,8 @@ namespace Valheim_Serverside.Features
 			static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod)
 			{
 				MethodInfo queueSize = AccessTools.Method(typeof(Networking), nameof(QueueSize));
-				List<CodeInstruction> codes = new List<CodeInstruction>(instructions);
+				List<CodeInstruction> original = new List<CodeInstruction>(instructions);
+				List<CodeInstruction> codes = new List<CodeInstruction>(original);
 				int replaced = 0;
 				for (int i = 0; i < codes.Count; i++)
 				{
@@ -61,7 +62,9 @@ namespace Valheim_Serverside.Features
 				}
 				if (replaced != 2)
 				{
-					ServersidePlugin.logger.LogWarning($"{__originalMethod.DeclaringType.Name}.{__originalMethod.Name}: replaced {replaced} send queue limit(s), expected 2. The game changed this method; the patch needs reviewing.");
+					ServersidePlugin.logger.LogWarning($"{__originalMethod.DeclaringType.Name}.{__originalMethod.Name}: replaced {replaced} send queue limit(s), expected 2. The game changed this method; the patch needs reviewing, and until then the game's own limit stays.");
+					// One limit without the other would be a limit the game never ran with.
+					return original;
 				}
 				return codes;
 			}

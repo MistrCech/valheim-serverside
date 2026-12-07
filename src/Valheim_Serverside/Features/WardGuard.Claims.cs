@@ -55,11 +55,21 @@ namespace Valheim_Serverside.Features
 		{
 			static void Prefix(ZDOMan __instance, ZRpc rpc)
 			{
-				bool server = Configuration.wardGuardEnabled.Value && ZNet.instance && ZNet.instance.IsServer();
-				ZNetPeer from = server && (Configuration.wardGuardClaims.Value != Mode.Off || Configuration.wardGuardTerrain.Value != Mode.Off) ? __instance.FindPeer(rpc)?.m_peer : null;
-				s_claimsFrom = Configuration.wardGuardClaims.Value != Mode.Off ? from : null;
-				s_terrainFrom = Configuration.wardGuardTerrain.Value != Mode.Off && from != null && !IsAdmin(from) ? from : null;
+				s_claimsFrom = null;
+				s_terrainFrom = null;
 				s_made.Clear();
+				try
+				{
+					bool server = Configuration.wardGuardEnabled.Value && ZNet.instance && ZNet.instance.IsServer();
+					ZNetPeer from = server && (Configuration.wardGuardClaims.Value != Mode.Off || Configuration.wardGuardTerrain.Value != Mode.Off) ? __instance.FindPeer(rpc)?.m_peer : null;
+					s_claimsFrom = Configuration.wardGuardClaims.Value != Mode.Off ? from : null;
+					s_terrainFrom = Configuration.wardGuardTerrain.Value != Mode.Off && from != null && !IsAdmin(from) ? from : null;
+				}
+				catch (Exception e)
+				{
+					// The packet is still the game's to read.
+					Fault(e);
+				}
 			}
 
 			static void Finalizer()
