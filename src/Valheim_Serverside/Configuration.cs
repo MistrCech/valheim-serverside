@@ -41,6 +41,7 @@ namespace PluginConfiguration
 		public static ConfigEntry<bool> fixTeleportGhosts;
 		public static ConfigEntry<bool> fixServerSmoke;
 		public static ConfigEntry<bool> fixAntiSting;
+		public static ConfigEntry<bool> fixStatCredit;
 
 		public static ConfigEntry<bool> characterGuardEnabled;
 		public static ConfigEntry<Valheim_Serverside.Features.CharacterGuard.NewCharacterPolicy> characterGuardNewCharacters;
@@ -683,6 +684,8 @@ namespace PluginConfiguration
 				"Let fires and fireplaces make smoke on the server while a player is within 64 m, as they do on that player's computer in vanilla. A smoke source only puffs while the local player is that close, and a dedicated server has none, so the server never saw smoke: a fireplace in a room full of smoke, which every player sees go out, kept burning on the server -- using fuel, throwing sparks and setting what touches it alight -- and a fire under a roof never choked.");
 			fixAntiSting = config.Bind<bool>("Fixes", "AntiSting", true,
 				"Let creatures flee a player who drank something that makes them flee, as the Anti-Sting Concoction does Deathsquitos. The game that runs a creature checks the player's status effects, which exist only in that player's own game, so with the server running the creatures the drink did nothing. The server sees the drink's glow, which the player's game shows to everyone for as long as the drink lasts, and answers that check from it.");
+			fixStatCredit = config.Bind<bool>("Fixes", "StatCredit", true,
+				"Let players get their chops and mining in their stats, as in vanilla: a player's hit on a tree, a log or a rock the server runs hands that object to the player's game, which counts it. The game only counts these (TreeChops, Tree -- the \"Lumberjack\" achievement --, Logs, MineHits, Mines ...) in the game that runs the object, for its own local player, so with the server running them nobody got them. The object goes back to the server when the player leaves, like everything else a player owns.");
 		}
 	}
 }

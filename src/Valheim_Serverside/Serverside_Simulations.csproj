@@ -141,6 +141,7 @@
     <Compile Include="AdminCommands.cs" />
     <Compile Include="PlayerMessages.cs" />
     <Compile Include="Features\Fixes.cs" />
+    <Compile Include="Features\StatCredit.cs" />
     <Compile Include="Requirements.cs" />
     <Compile Include="FeaturesLib.cs" />
     <Compile Include="Features\Debugging.cs" />

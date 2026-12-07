@@ -73,6 +73,7 @@ namespace Valheim_Serverside
 			availableFeatures.AddFeature(new Features.Networking());
 			availableFeatures.AddFeature(new Features.Performance());
 			availableFeatures.AddFeature(new Features.Fixes());
+			availableFeatures.AddFeature(new Features.StatCredit());
 			availableFeatures.AddFeature(new Features.Debugging());
 			availableFeatures.AddFeature(new Features.Compat_ValheimPlus());
 			availableFeatures.AddFeature(new Features.Compat_ValheimCommunityPatch());

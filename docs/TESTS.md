@@ -446,3 +446,19 @@ The first build read the drink from the bottle the game shows in the player's ha
 `Humanoid.UseItem` looks the item up by its shared data (`ObjectDB.TryGetItemPrefab(item.m_shared)`), and an item in an inventory is
 an instantiated copy with its own copy of that data, so the lookup fails and nothing is shown. The drink's glow (`vfx_BugRepellent`, a
 start effect of `Potion_BugRepellent`) is networked, has no timer, carries the player's id and is destroyed when the effect ends.
+
+## Stat credit
+
+`[Fixes] StatCredit`, tested on 7 December 2026 on a fresh world (game 1.0.32, dedicated server on Linux with this plugin and, for
+the client's Jotunn version check, Jotunn 2.30.3 and MultiUserChest 0.6.2) with one real client (game 1.0.32 with the player's usual
+mods; none of them touches who owns trees). A new character, its stats read from its `.fch` after each logout.
+
+| Run | Build | Played | TreeChops | Tree | TreeTier0 | LogChops | Logs |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.36.1 | felled trees, chopped up logs | 0 | 0 | 0 | 0 | 0 |
+| 2 | 1.36.1 + StatCredit | felled 3 trees, chopped up their logs | 35 | 3 | 3 | 42 | 6 |
+
+In run 1 the character's `Builds`, `CraftsOrUpgrades` and `Jumps` went up (things its own game runs) while every tree stat stayed 0:
+the reported bug. In run 2 trees and logs behaved as usual (hits registered, logs fell and broke, wood dropped), and the server log
+showed no exception. Not tested here: rocks (`MineRock`, `MineRock5`, the same handover) and two players hitting one object at once
+(the second player's hit, sent to the server before their game hears of the new owner, is passed on to the owner).
