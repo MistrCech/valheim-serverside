@@ -95,7 +95,7 @@ namespace Valheim_Serverside.Features
 						bool theirs = owner == peer.m_uid;
 						float health = zdo.GetFloat(ZDOVars.s_health, -1f);
 						NoteDestroyed(builder, NameOf(zdo), zdo.GetPosition(), "request/" + peer.m_uid + (theirs ? "/own" : "/other"),
-							$"{Clean(peer.m_playerName)} ({sender}) ({(theirs ? "whose game owns it" : owner == ZDOMan.GetSessionID() ? "which the server owns" : "which another game owns")}) asked for {{it}} to be destroyed",
+							$"{Peers.CleanName(peer.m_playerName)} ({sender}) ({(theirs ? "whose game owns it" : owner == ZDOMan.GetSessionID() ? "which the server owns" : "which another game owns")}) asked for {{it}} to be destroyed",
 							health >= 0f ? health.ToString("0.#") : null);
 					}
 				}
@@ -119,7 +119,7 @@ namespace Valheim_Serverside.Features
 			}
 			if (!s_destroyTally.TryGetValue(peer.m_uid, out DestroyTally tally))
 			{
-				s_destroyTally[peer.m_uid] = tally = new DestroyTally { since = Time.time, name = Clean(peer.m_playerName) };
+				s_destroyTally[peer.m_uid] = tally = new DestroyTally { since = Time.time, name = Peers.CleanName(peer.m_playerName) };
 			}
 			tally.requests++;
 			tally.foreign += foreign.Count;
@@ -209,7 +209,7 @@ namespace Valheim_Serverside.Features
 		// Where a build stands, for the log: whose, and the ward of others beside it that gives them nothing.
 		private static string BuilderText(long builder, ZDO beside)
 		{
-			return $"; built by {PlayerName(builder)} ({builder}), " + (beside != null ? $"in the ward of {Clean(beside.GetString(ZDOVars.s_creatorName, "?"))} at {Where(beside)}, whose list does not have them" : "no ward there");
+			return $"; built by {PlayerName(builder)} ({builder}), " + (beside != null ? $"in the ward of {Peers.CleanName(beside.GetString(ZDOVars.s_creatorName, "?"))} at {Where(beside)}, whose list does not have them" : "no ward there");
 		}
 
 		// An answer to a request that is refused: sent to the player who asked, as the object would send it.

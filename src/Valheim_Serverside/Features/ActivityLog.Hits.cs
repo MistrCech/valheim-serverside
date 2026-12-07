@@ -64,7 +64,7 @@ namespace Valheim_Serverside.Features
 				return "server";
 			}
 			ZNetPeer peer = ZNet.instance.GetPeer(owner);
-			return peer != null ? Clean(peer.m_playerName) : "?";
+			return peer != null ? Peers.CleanName(peer.m_playerName) : "?";
 		}
 
 		// A routed RPC_Damage from a player's game whose attacker is its own character: the hit the server sees.
@@ -79,7 +79,7 @@ namespace Valheim_Serverside.Features
 			Raw(s_b, "tlevel", level >= 0 ? level.ToString(Inv) : "null");
 			if (victim != null)
 			{
-				Str(s_b, "tplayer", Clean(victim.m_playerName));
+				Str(s_b, "tplayer", Peers.CleanName(victim.m_playerName));
 			}
 			Str(s_b, "towner", OwnerName(zdo));
 			Str(s_b, "skill", hit.m_skill.ToString());
@@ -210,13 +210,13 @@ namespace Valheim_Serverside.Features
 					}
 					if (hit.m_attacker.IsNone())
 					{
-						Hurt(victim, hit, hit.m_hitType.ToString(), -1, Clean(sender.m_playerName));
+						Hurt(victim, hit, hit.m_hitType.ToString(), -1, Peers.CleanName(sender.m_playerName));
 						return;
 					}
 					ZDO attacker = ZDOMan.instance.GetZDO(hit.m_attacker);
 					if (attacker != null && s_creatures != null && s_creatures.TryGetValue(attacker.GetPrefab(), out CreatureInfo creature))
 					{
-						Hurt(victim, hit, creature.name, attacker.GetInt(ZDOVars.s_level, 1), Clean(sender.m_playerName));
+						Hurt(victim, hit, creature.name, attacker.GetInt(ZDOVars.s_level, 1), Peers.CleanName(sender.m_playerName));
 					}
 				}
 				catch (Exception e)

@@ -207,7 +207,7 @@ namespace Valheim_Serverside.Features
 			if (!s_refusals.TryGetValue(key, out Refusals r))
 			{
 				string by = holder == portal ? "the ward over it" : $"the ward over its other end at {Where(holder)}";
-				s_refusals[key] = r = new Refusals { line = $"{Clean(peer.m_playerName)} ({PlayerId(peer)}) tried to {what} {NameOf(portal)} at {Where(portal)}, which {by} protects" };
+				s_refusals[key] = r = new Refusals { line = $"{Peers.CleanName(peer.m_playerName)} ({PlayerId(peer)}) tried to {what} {NameOf(portal)} at {Where(portal)}, which {by} protects" };
 			}
 			r.count++;
 			if (Time.time - r.last >= 60f)
@@ -224,24 +224,6 @@ namespace Valheim_Serverside.Features
 			r.last = Time.time;
 			ServersidePlugin.logger.LogInfo("Portal lock: " + line);
 			GuardLog.Write("portal lock: " + line);
-		}
-
-		// A player's name goes into a log line: no line breaks or other control characters, or a name could forge a line.
-		private static string Clean(string name)
-		{
-			if (string.IsNullOrEmpty(name))
-			{
-				return "?";
-			}
-			char[] c = name.ToCharArray();
-			for (int i = 0; i < c.Length; i++)
-			{
-				if (char.IsControl(c[i]))
-				{
-					c[i] = ' ';
-				}
-			}
-			return new string(c);
 		}
 
 		private static string NameOf(ZDO zdo)

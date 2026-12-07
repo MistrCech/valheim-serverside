@@ -88,7 +88,7 @@ namespace Valheim_Serverside.Features
 						continue;
 					}
 					ward = candidate;
-					why = $"within reach of the ward of {Clean(candidate.GetString(ZDOVars.s_creatorName, "?"))} at {Where(candidate)} whose list does not have them";
+					why = $"within reach of the ward of {Peers.CleanName(candidate.GetString(ZDOVars.s_creatorName, "?"))} at {Where(candidate)} whose list does not have them";
 					return true;
 				}
 			}

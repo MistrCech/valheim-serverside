@@ -330,24 +330,6 @@ namespace Valheim_Serverside.Features
 			return s_people.TryGetValue(id, out Person person) && !string.IsNullOrEmpty(person.name) ? person.name : "#" + Inv(id);
 		}
 
-		// A name goes into a log line and into a file: no line breaks, tabs or other control characters.
-		private static string Clean(string text)
-		{
-			if (string.IsNullOrEmpty(text))
-			{
-				return "?";
-			}
-			char[] c = text.ToCharArray();
-			for (int i = 0; i < c.Length; i++)
-			{
-				if (char.IsControl(c[i]))
-				{
-					c[i] = ' ';
-				}
-			}
-			return new string(c);
-		}
-
 		// The base of a ward or a workbench is named by its kind, its builder and its place, which outlive a restart (the game's object numbers do not).
 		private static string KeyOf(Tier tier, long creator, Vector3 at)
 		{

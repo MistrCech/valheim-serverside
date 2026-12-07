@@ -108,23 +108,6 @@ namespace Valheim_Serverside.Features
 			return null;
 		}
 
-		private static string Clean(string name)
-		{
-			if (string.IsNullOrEmpty(name))
-			{
-				return "?";
-			}
-			char[] c = name.ToCharArray();
-			for (int i = 0; i < c.Length; i++)
-			{
-				if (char.IsControl(c[i]) || c[i] == '\u2028' || c[i] == '\u2029')
-				{
-					c[i] = ' ';
-				}
-			}
-			return new string(c);
-		}
-
 		// ---- what is written ----------------------------------------------------------------------------------------------
 
 		private static StringBuilder Begin(string ev)
@@ -172,7 +155,7 @@ namespace Valheim_Serverside.Features
 		// The player fields of a line: p, acc, pid.
 		private static StringBuilder Who(StringBuilder b, ZNetPeer peer, long pid)
 		{
-			Str(b, "p", Clean(peer.m_playerName));
+			Str(b, "p", Peers.CleanName(peer.m_playerName));
 			Str(b, "acc", AccountOf(peer));
 			return pid != 0L ? Int(b, "pid", pid) : Raw(b, "pid", "null");
 		}

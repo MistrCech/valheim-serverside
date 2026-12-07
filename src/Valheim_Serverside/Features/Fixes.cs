@@ -217,6 +217,9 @@ namespace Valheim_Serverside.Features
 			private static Dictionary<int, HashSet<string>> s_signs;
 			// Such effects that players' games created, by the effect's object.
 			private static readonly Dictionary<ZDOID, Glow> s_glows = new Dictionary<ZDOID, Glow>();
+			// More drinks at once than players can have: past it a game is making the effect by itself, and nothing is kept for it.
+			private const int MaxGlows = 200;
+			private static readonly FaultLog s_drinks = new FaultLog("Anti-Sting", 60);
 			private static readonly List<ZDOID> s_gone = new List<ZDOID>();
 			private static bool s_failed;
 
@@ -294,9 +297,13 @@ namespace Valheim_Serverside.Features
 						s_glows.Remove(id);
 					}
 					s_gone.Clear();
+					if (s_glows.Count >= MaxGlows)
+					{
+						return;
+					}
 					s_glows[zdo.m_uid] = new Glow { player = player, owner = zdo.GetOwner(), creatures = creatures };
 					ZDO playerZdo = ZDOMan.instance.GetZDO(player);
-					ServersidePlugin.logger.LogInfo($"Anti-Sting: {(playerZdo != null ? playerZdo.GetString(ZDOVars.s_playerName) : player.ToString())} drank something that makes {string.Join(", ", creatures)} flee them, for as long as it lasts.");
+					s_drinks.Info($"{(playerZdo != null ? Peers.CleanName(playerZdo.GetString(ZDOVars.s_playerName)) : player.ToString())} drank something that makes {string.Join(", ", creatures)} flee them, for as long as it lasts.");
 				}
 				catch (Exception e)
 				{

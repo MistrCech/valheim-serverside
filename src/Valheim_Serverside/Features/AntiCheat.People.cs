@@ -132,7 +132,7 @@ namespace Valheim_Serverside.Features
 
 		private static string Who(ZNetPeer peer)
 		{
-			return $"{Clean(peer.m_playerName)} ({(peer.m_socket != null ? peer.m_socket.GetHostName() : "?")}, character {PlayerId(peer)})";
+			return $"{Peers.CleanName(peer.m_playerName)} ({(peer.m_socket != null ? peer.m_socket.GetHostName() : "?")}, character {PlayerId(peer)})";
 		}
 
 		private static string WhoIs(long user, ZNetPeer peer)
@@ -142,24 +142,6 @@ namespace Valheim_Serverside.Features
 				return s_who[user] = Who(peer);
 			}
 			return s_who.TryGetValue(user, out string known) ? known + " (left)" : $"a game with session {user} (left)";
-		}
-
-		// A player's name goes into a log line: no line breaks or other control characters, or a name could forge a line.
-		private static string Clean(string name)
-		{
-			if (string.IsNullOrEmpty(name))
-			{
-				return "?";
-			}
-			char[] c = name.ToCharArray();
-			for (int i = 0; i < c.Length; i++)
-			{
-				if (char.IsControl(c[i]))
-				{
-					c[i] = ' ';
-				}
-			}
-			return new string(c);
 		}
 
 		private static string At(Vector3 p)

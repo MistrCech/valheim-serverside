@@ -200,7 +200,7 @@ namespace Valheim_Serverside.Features
 						Character attacker = hit.GetAttacker();
 						if (attacker != null)
 						{
-							hitBy = attacker is Player player ? Clean(player.GetPlayerName()) : global::Utils.GetPrefabName(attacker.gameObject);
+							hitBy = attacker is Player player ? Peers.CleanName(player.GetPlayerName()) : global::Utils.GetPrefabName(attacker.gameObject);
 						}
 					}
 					Dropped(zdo, c, __state, after, null, hitBy);
@@ -218,7 +218,7 @@ namespace Valheim_Serverside.Features
 			float drop = hp0 - hp1;
 			float max = zdo.GetFloat(ZDOVars.s_maxHealth, c.health);
 			int level = zdo.GetInt(ZDOVars.s_level, -1);
-			string by = from != null ? Clean(from.m_playerName) : "server";
+			string by = from != null ? Peers.CleanName(from.m_playerName) : "server";
 			Vector3 pos = zdo.GetPosition();
 			Raw(Begin("mobhp"), "by", Json(by));
 			Raw(s_b, "acc", from != null ? Json(AccountOf(from)) : "null");
@@ -349,7 +349,7 @@ namespace Valheim_Serverside.Features
 				ZDO z = Own(s.peer) ? ZDOMan.instance.GetZDO(s.peer.m_characterID) : null;
 				if (z != null && Vector3.Distance(z.GetPosition(), t.pos) <= NearMetres)
 				{
-					near.Append(near.Length > 1 ? "," : "").Append(Json(Clean(s.peer.m_playerName)));
+					near.Append(near.Length > 1 ? "," : "").Append(Json(Peers.CleanName(s.peer.m_playerName)));
 				}
 			}
 			near.Append(']');

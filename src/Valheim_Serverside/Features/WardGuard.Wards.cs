@@ -248,7 +248,7 @@ namespace Valheim_Serverside.Features
 			{
 				if (PlayerId(peer) == player)
 				{
-					return Clean(peer.m_playerName);
+					return Peers.CleanName(peer.m_playerName);
 				}
 			}
 			foreach (ZDOID id in WorldIndex.Wards)
@@ -257,7 +257,7 @@ namespace Valheim_Serverside.Features
 				string name = ward != null && ward.GetLong(ZDOVars.s_creator, 0L) == player ? ward.GetString(ZDOVars.s_creatorName, "") : "";
 				if (name.Length > 0)
 				{
-					return Clean(name);
+					return Peers.CleanName(name);
 				}
 			}
 			return "?";
@@ -310,24 +310,6 @@ namespace Valheim_Serverside.Features
 			{
 				ServersidePlugin.logger.LogWarning($"Ward guard: {e}");
 			}
-		}
-
-		// A player's name goes into a log line: no line breaks or other control characters, or a name could forge a line.
-		private static string Clean(string name)
-		{
-			if (string.IsNullOrEmpty(name))
-			{
-				return "?";
-			}
-			char[] c = name.ToCharArray();
-			for (int i = 0; i < c.Length; i++)
-			{
-				if (char.IsControl(c[i]))
-				{
-					c[i] = ' ';
-				}
-			}
-			return new string(c);
 		}
 	}
 }

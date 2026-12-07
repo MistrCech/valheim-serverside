@@ -222,7 +222,7 @@ namespace Valheim_Serverside.Features
 					string wardOwner = zdo.GetString(ZDOVars.s_creatorName, "");
 					if (string.IsNullOrEmpty(owner.name) && !string.IsNullOrEmpty(wardOwner))
 					{
-						owner.name = Clean(wardOwner);
+						owner.name = Peers.CleanName(wardOwner);
 						s_dirty = true;
 					}
 					protectors.Add(new Protector
@@ -322,7 +322,7 @@ namespace Valheim_Serverside.Features
 			{
 				if (byId.TryGetValue(again.Key, out Episode e))
 				{
-					string text = $"{again.Value} piece(s) of the {TierName(e.tier)} of {Clean(e.owner)} ({e.key}) are no longer marked: their builder, or another claim on them, is active again";
+					string text = $"{again.Value} piece(s) of the {TierName(e.tier)} of {Peers.CleanName(e.owner)} ({e.key}) are no longer marked: their builder, or another claim on them, is active again";
 					if (write)
 					{
 						Say(did, text);
@@ -412,7 +412,7 @@ namespace Valheim_Serverside.Features
 					{
 						removed++;
 						remaining[piece.stampEpisode] = remaining[piece.stampEpisode] - 1;
-						string label = byId.TryGetValue(piece.stampEpisode, out Episode of) ? $"{TierName(of.tier)} of {Clean(of.owner)}" : "?";
+						string label = byId.TryGetValue(piece.stampEpisode, out Episode of) ? $"{TierName(of.tier)} of {Peers.CleanName(of.owner)}" : "?";
 						takenFrom[label] = takenFrom.TryGetValue(label, out int taken) ? taken + 1 : 1;
 					}
 				}
@@ -443,7 +443,7 @@ namespace Valheim_Serverside.Features
 					{
 						s_episodes.Remove(episode.key);
 						s_dirty = true;
-						Say(did, $"the decay of the {TierName(episode.tier)} of {Clean(episode.owner)} ({episode.key}) is over: " + (heldAgain.ContainsKey(episode.Id) ? "what was left of it is held again" : "nothing of it is left"));
+						Say(did, $"the decay of the {TierName(episode.tier)} of {Peers.CleanName(episode.owner)} ({episode.key}) is over: " + (heldAgain.ContainsKey(episode.Id) ? "what was left of it is held again" : "nothing of it is left"));
 					}
 				}
 			}
@@ -509,7 +509,7 @@ namespace Valheim_Serverside.Features
 					}
 					else if (mode == Mode.DryRun && s_logged.Add($"dry/{c.key}/{nowUnix / 86400}"))
 					{
-						Say(did, $"(dry run) the {TierName(c.tier)} of {Clean(c.owner)} would start to decay now: {b.pieces.Count} piece(s){Kinds(b.pieces)}: {Spread(b)}, gone in {TierFade(c.tier):0.#} days");
+						Say(did, $"(dry run) the {TierName(c.tier)} of {Peers.CleanName(c.owner)} would start to decay now: {b.pieces.Count} piece(s){Kinds(b.pieces)}: {Spread(b)}, gone in {TierFade(c.tier):0.#} days");
 					}
 				}
 				else if (daysTo <= Math.Min(WarnDays, TierGrace(c.tier) / 2.0) && write)

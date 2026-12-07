@@ -125,23 +125,6 @@ namespace Valheim_Serverside.Features
 			return state;
 		}
 
-		private static string Clean(string name)
-		{
-			if (string.IsNullOrEmpty(name))
-			{
-				return "?";
-			}
-			char[] c = name.ToCharArray();
-			for (int i = 0; i < c.Length; i++)
-			{
-				if (char.IsControl(c[i]) || c[i] == '\u2028' || c[i] == '\u2029')
-				{
-					c[i] = ' ';
-				}
-			}
-			return new string(c);
-		}
-
 		// ---- what the server sees -----------------------------------------------------------------------------------------
 
 		private static Sample Take(ZDO zdo)
@@ -215,7 +198,7 @@ namespace Valheim_Serverside.Features
 				{
 					note.kind = Kind.Player;
 					ZNetPeer who = PeerOfCharacter(hit.m_attacker);
-					note.by = who != null ? who.m_playerName : (attacker as Player)?.GetPlayerName();
+					note.by = who != null ? who.m_playerName : Peers.CleanName((attacker as Player)?.GetPlayerName());
 					note.byId = who != null ? AccountOf(who) : null;
 				}
 				else
@@ -407,7 +390,7 @@ namespace Valheim_Serverside.Features
 			state.logged = true;
 			string[] fields = Verdict(peer, zdo, state, out string cause, out string detail);
 			Append(string.Join(",", fields));
-			ServersidePlugin.logger.LogInfo($"Death log: {Clean(peer.m_playerName)} died: {cause}{(detail.Length > 0 ? " " + detail : "")} ({source})");
+			ServersidePlugin.logger.LogInfo($"Death log: {Peers.CleanName(peer.m_playerName)} died: {cause}{(detail.Length > 0 ? " " + detail : "")} ({source})");
 		}
 
 		private static Hit Latest(State state, float now, float within, Func<Hit, bool> fits)

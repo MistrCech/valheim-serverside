@@ -21,6 +21,30 @@ namespace Valheim_Serverside
 			return OwnsCharacter(peer) && ZDOMan.instance != null ? ZDOMan.instance.GetZDO(peer.m_characterID) : null;
 		}
 
+		/*
+			A name a game gave (a player's, a ward's builder's, ...) on its way into a log or a file: line breaks and other
+			control characters become spaces, or a name could forge a line, and it is as long as a name is. A connection's own
+			name is cleaned once, when the connection is let in (Core), so ZNetPeer.m_playerName can be written as it is.
+		*/
+		public const int MaxNameLength = 64;
+
+		public static string CleanName(string name, string ifEmpty = "?")
+		{
+			if (string.IsNullOrEmpty(name))
+			{
+				return ifEmpty;
+			}
+			char[] c = name.Length > MaxNameLength ? name.ToCharArray(0, MaxNameLength) : name.ToCharArray();
+			for (int i = 0; i < c.Length; i++)
+			{
+				if (char.IsControl(c[i]) || c[i] == '\u2028' || c[i] == '\u2029')
+				{
+					c[i] = ' ';
+				}
+			}
+			return new string(c);
+		}
+
 		// The id of the player whose connection this is (the character's "playerID"), or 0.
 		public static long PlayerId(ZNetPeer peer)
 		{

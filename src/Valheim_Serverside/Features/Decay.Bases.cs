@@ -211,7 +211,7 @@ namespace Valheim_Serverside.Features
 			bool joined = s_episodes.TryGetValue(c.key, out Episode episode);
 			if (!joined)
 			{
-				episode = new Episode { key = c.key, tier = c.tier, started = now, fadeSeconds = fade, creator = c.creator, keepers = new HashSet<long>(c.keepers), owner = Clean(c.owner) };
+				episode = new Episode { key = c.key, tier = c.tier, started = now, fadeSeconds = fade, creator = c.creator, keepers = new HashSet<long>(c.keepers), owner = Peers.CleanName(c.owner) };
 				s_episodes[c.key] = episode;
 			}
 			s_dirty = true;

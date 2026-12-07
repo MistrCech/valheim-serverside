@@ -223,11 +223,11 @@ namespace Valheim_Serverside.Features
 				double days = (c.start - now).TotalDays;
 				string when = days > 36500 ? "never (a keeper is exempt)" : days <= 0 ? "starts to decay at the next pass" : $"starts to decay in {days:0.#} days, gone {days + TierFade(c.tier):0.#} days from now";
 				string last = days > 36500 ? "" : $" (last active {c.activity:yyyy-MM-dd})";
-				lines.Add($"  {TierName(c.tier)} of {Clean(c.owner)}, {b.pieces.Count} piece(s){Kinds(b.pieces)}: {Spread(b)}, kept by {string.Join(", ", c.keepers.Select(Name))}{last}: {when}");
+				lines.Add($"  {TierName(c.tier)} of {Peers.CleanName(c.owner)}, {b.pieces.Count} piece(s){Kinds(b.pieces)}: {Spread(b)}, kept by {string.Join(", ", c.keepers.Select(Name))}{last}: {when}");
 			}
 			foreach (Episode e in s_episodes.Values.OrderBy(x => x.started))
 			{
-				lines.Add($"  {TierName(e.tier)} of {Clean(e.owner)}: DECAYING since {e.started:yyyy-MM-dd HH:mm}, gone {(e.started + TimeSpan.FromSeconds(e.fadeSeconds) - now).TotalDays:0.#} days from now, {e.pieces} piece(s) left; held again if its builder, or another claim on a piece, is active");
+				lines.Add($"  {TierName(e.tier)} of {Peers.CleanName(e.owner)}: DECAYING since {e.started:yyyy-MM-dd HH:mm}, gone {(e.started + TimeSpan.FromSeconds(e.fadeSeconds) - now).TotalDays:0.#} days from now, {e.pieces} piece(s) left; held again if its builder, or another claim on a piece, is active");
 			}
 			return lines;
 		}

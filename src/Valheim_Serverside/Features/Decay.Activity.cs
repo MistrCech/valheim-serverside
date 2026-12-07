@@ -165,7 +165,7 @@ namespace Valheim_Serverside.Features
 					s_sessions[peer] = session = new Session { since = Time.time, player = id };
 				}
 				Person person = Known(id);
-				string name = Clean(peer.m_playerName);
+				string name = Peers.CleanName(peer.m_playerName);
 				if (!string.IsNullOrEmpty(peer.m_playerName) && person.name != name)
 				{
 					person.name = name;

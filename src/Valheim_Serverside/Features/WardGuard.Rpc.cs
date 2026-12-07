@@ -287,7 +287,7 @@ namespace Valheim_Serverside.Features
 			}
 			if (Rate($"log/limit/{peer.m_uid}", 60f))
 			{
-				string line = $"{Clean(peer.m_playerName)} ({player}) tried to switch on a ward at {Where(ward)} with {on.Count} of {limit} already on -- refused";
+				string line = $"{Peers.CleanName(peer.m_playerName)} ({player}) tried to switch on a ward at {Where(ward)} with {on.Count} of {limit} already on -- refused";
 				ServersidePlugin.logger.LogInfo("Ward guard: " + line);
 				GuardLog.Write("ward guard: " + line);
 			}
@@ -416,7 +416,7 @@ namespace Valheim_Serverside.Features
 					s_switchedOn.Remove(ward.m_uid);
 					if (Rate($"log/limit/{creator.Key}/{ward.m_uid}", 60f))
 					{
-						string line = $"{Clean(owner.m_playerName)} ({creator.Key}) has more than {limit} ward(s) switched on: the ward at {Where(ward)} was switched off";
+						string line = $"{Peers.CleanName(owner.m_playerName)} ({creator.Key}) has more than {limit} ward(s) switched on: the ward at {Where(ward)} was switched off";
 						ServersidePlugin.logger.LogInfo("Ward guard: " + line);
 						GuardLog.Write("ward guard: " + line);
 					}

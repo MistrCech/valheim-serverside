@@ -38,6 +38,17 @@ namespace Valheim_Serverside
 
 		public void Warn(string line)
 		{
+			Write(line, false);
+		}
+
+		// The same count for a line that is not a fault, only one a player's game can cause as often as it likes.
+		public void Info(string line)
+		{
+			Write(line, true);
+		}
+
+		private void Write(string line, bool info)
+		{
 			int count, missed = 0;
 			lock (m_lock)
 			{
@@ -54,9 +65,18 @@ namespace Valheim_Serverside
 			{
 				ServersidePlugin.logger.LogWarning($"{m_label}: {missed} more warning(s) were not written in the last {m_window / Stopwatch.Frequency / 60} minutes");
 			}
-			if (count <= m_max)
+			if (count > m_max)
 			{
-				ServersidePlugin.logger.LogWarning($"{m_label}: {line}{(count == m_max ? " (the next ones are only counted)" : "")}");
+				return;
+			}
+			string text = $"{m_label}: {line}{(count == m_max ? " (the next ones are only counted)" : "")}";
+			if (info)
+			{
+				ServersidePlugin.logger.LogInfo(text);
+			}
+			else
+			{
+				ServersidePlugin.logger.LogWarning(text);
 			}
 		}
 	}

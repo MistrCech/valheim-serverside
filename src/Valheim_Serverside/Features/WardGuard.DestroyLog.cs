@@ -103,7 +103,7 @@ namespace Valheim_Serverside.Features
 
 		private static string Label(ZNetPeer peer)
 		{
-			return $"{Clean(peer.m_playerName)} ({PlayerId(peer)})";
+			return $"{Peers.CleanName(peer.m_playerName)} ({PlayerId(peer)})";
 		}
 
 		[HarmonyPatch(typeof(WearNTear), "RPC_Damage")]
@@ -171,7 +171,7 @@ namespace Valheim_Serverside.Features
 								return;
 							}
 							key = "player/" + id;
-							how = $"hit by {(by != null ? Label(by) : Clean(attacker.GetString(ZDOVars.s_playerName, "?")) + " (" + id + ")")}";
+							how = $"hit by {(by != null ? Label(by) : Peers.CleanName(attacker.GetString(ZDOVars.s_playerName, "?")) + " (" + id + ")")}";
 						}
 						else if (attacker != null)
 						{
@@ -180,7 +180,7 @@ namespace Valheim_Serverside.Features
 							Player chased = ai ? ai.GetTargetCreature() as Player : null;
 							string name = NameOf(attacker);
 							key = "creature/" + name + "/" + (chased ? chased.GetPlayerID() : 0L);
-							how = $"hit by a {name}" + (chased ? $" that was after {Clean(chased.GetPlayerName())} ({chased.GetPlayerID()})" : "");
+							how = $"hit by a {name}" + (chased ? $" that was after {Peers.CleanName(chased.GetPlayerName())} ({chased.GetPlayerID()})" : "");
 						}
 						else
 						{
@@ -251,10 +251,10 @@ namespace Valheim_Serverside.Features
 			if (Rate("log/" + key, 60f))
 			{
 				s_counts[key] = 0;
-				string who = $"{Clean(peer.m_playerName)} ({PlayerId(peer)})";
+				string who = $"{Peers.CleanName(peer.m_playerName)} ({PlayerId(peer)})";
 				string owner = detail != null ? detail
-					: ward != null ? $"; ward of {Clean(ward.GetString(ZDOVars.s_creatorName, "?"))} at {Where(ward)}"
-					: kind == "tombstone" ? $"; tombstone of {Clean(target.GetString(ZDOVars.s_ownerName, "?"))} ({builder})"
+					: ward != null ? $"; ward of {Peers.CleanName(ward.GetString(ZDOVars.s_creatorName, "?"))} at {Where(ward)}"
+					: kind == "tombstone" ? $"; tombstone of {Peers.CleanName(target.GetString(ZDOVars.s_ownerName, "?"))} ({builder})"
 					: byBuilder ? BuilderText(builder, beside)
 					: kind == "vehicle" || kind == "claim" ? $"; built by {PlayerName(builder)} ({builder})"
 					: "";
