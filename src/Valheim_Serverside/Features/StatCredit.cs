@@ -187,6 +187,11 @@ namespace Valheim_Serverside.Features
 			{
 				return;
 			}
+			// The game's handler acts only for the object's owner, and an object nobody is near has none.
+			if (zdo.GetOwner() != ZNet.GetUID())
+			{
+				zdo.SetOwner(ZNet.GetUID());
+			}
 			object[] parameters = new object[p.args.Length + 1];
 			parameters[0] = ZNet.GetUID();
 			Array.Copy(p.args, 0, parameters, 1, p.args.Length);
@@ -195,11 +200,18 @@ namespace Valheim_Serverside.Features
 			{
 				method.Invoke(target, parameters);
 			}
+			catch (Exception e)
+			{
+				// The hit is dropped, as it would be had the game's own call failed; the caller takes it off the list either way.
+				s_faults.Warn($"{p.method} for {p.id}", e is TargetInvocationException && e.InnerException != null ? e.InnerException : e);
+			}
 			finally
 			{
 				s_replaying = false;
 			}
 		}
+
+		private static readonly FaultLog s_faults = new FaultLog("StatCredit");
 
 		[HarmonyPatch(typeof(ZDOMan), "Update")]
 		public static class ZDOMan_Update_Patch
@@ -208,7 +220,16 @@ namespace Valheim_Serverside.Features
 			{
 				if (ZNet.instance && ZNet.instance.IsServer() && ZDOMan.instance != null)
 				{
-					Flush();
+					// Nothing may leave this postfix: the rest of ZNet.Update, the world save among it, comes after ZDOMan.Update.
+					try
+					{
+						Flush();
+					}
+					catch (Exception e)
+					{
+						s_pending.Clear();
+						s_faults.Warn("the waiting hits were dropped", e);
+					}
 				}
 			}
 		}
