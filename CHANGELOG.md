@@ -1,3 +1,15 @@
+## [1.36.2] - 2026-12-07
+
+### Fixed
+
+- Players got no stats for chopping and mining (#10): `TreeChops`, `Tree` (the Steam achievement "The Lumberjack"), `LogChops`,
+  `Logs`, `MineHits`, `Mines` and the tier counts stayed 0. The game counts them only in the game that runs the tree, log or rock,
+  for its own local player, and with this mod the server runs them. A player's hit on one the server runs now hands it to that
+  player's game, held back until that game has been told it is the owner, and the game counts the hit as vanilla does; it goes back
+  to the server when the player leaves. `[Fixes] StatCredit`, on by default. By @sh0xy (#11), with a fix for metal deposits
+  (`MineRock`: copper, iron, meteorite), whose first hit was lost.
+- Runs on Valheim 1.0.32 unchanged (tested with the live configs and a copy of a live world).
+
 ## [1.36.1] - 2026-11-28
 
 ### Fixed

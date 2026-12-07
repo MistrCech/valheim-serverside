@@ -1,6 +1,6 @@
 # Sarkastic.gg Dedicated Simulation
 
-![version: 1.36.1](https://img.shields.io/badge/version-1.36.1-3b6e8f?style=flat-square)  ![players: vanilla clients](https://img.shields.io/badge/players-vanilla%20clients-4f7a4a?style=flat-square)  ![Valheim: 1.0.31](https://img.shields.io/badge/Valheim-1.0.31-7a5c2e?style=flat-square)  ![BepInEx: 5.4.2351](https://img.shields.io/badge/BepInEx-5.4.2351-5b5f66?style=flat-square)  ![license: MIT (own code)](https://img.shields.io/badge/license-MIT%20%28own%20code%29-5b5f66?style=flat-square)
+![version: 1.36.2](https://img.shields.io/badge/version-1.36.2-3b6e8f?style=flat-square)  ![players: vanilla clients](https://img.shields.io/badge/players-vanilla%20clients-4f7a4a?style=flat-square)  ![Valheim: 1.0.31](https://img.shields.io/badge/Valheim-1.0.31-7a5c2e?style=flat-square)  ![BepInEx: 5.4.2351](https://img.shields.io/badge/BepInEx-5.4.2351-5b5f66?style=flat-square)  ![license: MIT (own code)](https://img.shields.io/badge/license-MIT%20%28own%20code%29-5b5f66?style=flat-square)
 
 [Source code](https://github.com/MistrCech/valheim-serverside)  ·  [Report a bug](https://github.com/MistrCech/valheim-serverside/issues/new)  ·  [Changelog](https://github.com/MistrCech/valheim-serverside/blob/main/CHANGELOG.md)  ·  [Resource Regrowth](https://thunderstore.io/c/valheim/p/Sarkastic_gg/Resource_Regrowth/)
 
@@ -12,7 +12,7 @@ The dedicated server simulates the world — monsters, physics, ships without a 
 
 Companion plugin: [Resource Regrowth](https://github.com/MistrCech/valheim-resource-regrowth) ([Thunderstore](https://thunderstore.io/c/valheim/p/Sarkastic_gg/Resource_Regrowth/)) brings back surtling cores, chest loot, creatures and whole zones in areas left alone; the two are made to run together.
 
-Updated for Valheim **1.0.31** (1.36.1 follows what 1.0.30 changed in the game's smoke, cooking station and location code, and still runs on 1.0.21; the test kit's regression gave the same results on 1.0.31 as on 1.0.21. The Ward guard and the keep-clear rule of the Portal lock, added in 1.19, were first tested on 1.0.20, the older features on 1.0.16). Up to version 1.12 it was also checked on 1.0.15 and 1.0.12. A startup check warns about every vanilla method the mod uses that a game update has changed.
+Updated for Valheim **1.0.32** (1.0.32 changes none of the game's code this mod depends on; 1.36.1 followed what 1.0.30 changed in the game's smoke, cooking station and location code and still runs on 1.0.21; the test kit's regression gave the same results on 1.0.31 as on 1.0.21. The Ward guard and the keep-clear rule of the Portal lock, added in 1.19, were first tested on 1.0.20, the older features on 1.0.16). Up to version 1.12 it was also checked on 1.0.15 and 1.0.12. A startup check warns about every vanilla method the mod uses that a game update has changed.
 
 ## Why, compared to vanilla
 
