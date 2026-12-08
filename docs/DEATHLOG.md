@@ -35,7 +35,7 @@ The first rule that fits, at the time T of the death:
 ## The line
 
 ```json
-{"time":"2026-11-10T18:25:30Z","player":"Blbecek","id":"<account id>","cause":"creature","by":"SeekerQueen","byId":null,"name":"$enemy_seekerqueen","level":1,"boss":true,"hit":"EnemyHit","effect":null,"fell":0.0,"water":false,"biome":"Mistlands","health":12.5,"stamina":40.0,"recent":["SeekerQueen","SeekerBrute"],"pos":[-6784,31,640]}
+{"time":"2026-11-10T18:25:30Z","player":"Ragnar","id":"<account id>","cause":"creature","by":"SeekerQueen","byId":null,"name":"$enemy_seekerqueen","level":1,"boss":true,"hit":"EnemyHit","effect":null,"fell":0.0,"water":false,"biome":"Mistlands","health":12.5,"stamina":40.0,"recent":["SeekerQueen","SeekerBrute"],"pos":[-6784,31,640]}
 ```
 
 The keys come in this order; a value that does not apply is `null`.
