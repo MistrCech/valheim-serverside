@@ -46,8 +46,12 @@ than needed. Nothing here was seen used on a server.
 - Warnings that can repeat are counted in one way everywhere: the first 20 are written, the rest counted, and the count starts again
   after a quarter of an hour.
 - Three lookups are done once instead of for every object: the zones players are in, guardian stones and location icons.
-- The source: the long files are split into parts (no code file is longer than 600 lines), with one place each for player names,
-  repeated warnings and file writes. The split itself changed no code: the DLL before and after it is the same byte for byte.
+- The source: the long files are split into parts (but for one generated list of names, no code file is longer than 600 lines),
+  with one place each for player names, repeated warnings and file writes. The split itself changed no code: the DLL before and
+  after it is the same byte for byte.
+- The README is short now: what the plugin does, a table of the optional features with their switches, and what the plugin
+  touches on the server. The full description of every feature and of every setting moved, unchanged, to `docs/FEATURES.md` and
+  `docs/CONFIGURATION.md`.
 
 ## [1.36.2] - 2026-12-07
 
