@@ -151,6 +151,14 @@ namespace Valheim_Serverside.Features
 			if (s_records.TryGetValue(id, out Record known))
 			{
 				List<string> changes = Changes(known, wearing, progress);
+				// The id is the game's own word. A character file moved to another account is honest; an id borrowed to pass
+				// for its owner (wards and beds go by it) looks the same, so it is written down and nothing more.
+				if (!string.IsNullOrEmpty(known.account) && known.account != account)
+				{
+					string line = $"{Peers.CleanName(name)} ({account}) joined with character {id}, last seen here with another account ({known.account}) as {known.name}";
+					ServersidePlugin.logger.LogInfo("Character guard: " + line);
+					GuardLog.Write(line);
+				}
 				known.name = name;
 				known.account = account;
 				known.lastSeen = now;

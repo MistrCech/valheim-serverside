@@ -86,31 +86,34 @@ namespace Valheim_Serverside.Features
 				ZDOID id = parameters.ReadZDOID();
 				ZDO zdo = ZDOMan.instance.GetZDO(id);
 				long owner = zdo != null ? zdo.GetOwner() : 0L;
-				if (log && zdo != null)
+				bool taken = false;
+				if (zdo != null && owner == 0L && (OutOfSight(peer, zdo.GetPosition()) || NotTheirs(peer, zdo)))
 				{
-					// DestroyLog: somebody's build, asked for by somebody else's game
+					foreign.Add(zdo);
+					unowned++;
+					taken = mode == Mode.On;
+				}
+				else if (zdo != null && owner != 0L && owner != peer.m_uid)
+				{
+					foreign.Add(zdo);
+					taken = mode == Mode.On;
+				}
+				else
+				{
+					keep.Add(id);
+				}
+				if (log && zdo != null && !taken)
+				{
+					// DestroyLog: somebody's build, asked for by somebody else's game (what On takes out of the request stands, and is not noted)
 					long builder = zdo.GetLong(ZDOVars.s_creator, 0L);
 					if (builder != 0L && builder != sender)
 					{
 						bool theirs = owner == peer.m_uid;
 						float health = zdo.GetFloat(ZDOVars.s_health, -1f);
 						NoteDestroyed(builder, NameOf(zdo), zdo.GetPosition(), "request/" + peer.m_uid + (theirs ? "/own" : "/other"),
-							$"{Peers.CleanName(peer.m_playerName)} ({sender}) ({(theirs ? "whose game owns it" : owner == ZDOMan.GetSessionID() ? "which the server owns" : "which another game owns")}) asked for {{it}} to be destroyed",
+							$"{Peers.CleanName(peer.m_playerName)} ({sender}) ({(theirs ? "whose game owns it" : owner == 0L ? "which no game owns" : owner == ZDOMan.GetSessionID() ? "which the server owns" : "which another game owns")}) asked for {{it}} to be destroyed",
 							health >= 0f ? health.ToString("0.#") : null);
 					}
-				}
-				if (zdo != null && owner == 0L && (OutOfSight(peer, zdo.GetPosition()) || NotTheirs(peer, zdo)))
-				{
-					foreign.Add(zdo);
-					unowned++;
-				}
-				else if (zdo != null && owner != 0L && owner != peer.m_uid)
-				{
-					foreign.Add(zdo);
-				}
-				else
-				{
-					keep.Add(id);
 				}
 			}
 			if (mode == Mode.Off)

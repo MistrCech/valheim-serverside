@@ -1,3 +1,41 @@
+## [1.37.0] - 2026-12-08
+
+A review of the whole code: what the server takes from a player's game on trust, what can fail quietly, and what is done more often
+than needed. Nothing here was seen used on a server.
+
+### Added
+
+- `[WardGuard] Writes` (`Off`, `LogOnly`, `On`; `LogOnly` by default): data a player's game sends for an object it does not own. The
+  game itself writes only to what it owns. On: the data is not read and every game gets the server's copy again; LogOnly: a line in
+  the guard log, at most one a minute per player and kind of object. Look at your own log before switching it On (see
+  `docs/WARDGUARD.md`).
+- A feature whose patches did not apply at start-up (after a game update, say) is named in the log again every half an hour
+  (`NOT RUNNING, though enabled in the config: ...`), not only in one line at start-up.
+- `[CharacterGuard]`: a line in the guard log when a known character joins from another account than the one it was last seen
+  with (a character file moved between accounts is honest, so nothing else happens).
+- The start-up check that warns when the game's code changed under a patch covers five more methods. Reviewed against Valheim 1.0.32.
+
+### Fixed
+
+- The server checks more of what a player's game says about itself and about objects: which character is its own (ward guard,
+  portal lock, item ledger, decay, location icons, night spawn guard), requests to destroy objects (`[WardGuard] DestroyRequests`),
+  the hand-over of a ship's helm and of a saddle, and what kind of object a packet says an existing object is.
+- `[WardGuard] DestroyLog` wrote `destroyed` for a piece that `DestroyRequests = On` had kept standing.
+- A hit whose handler failed (`[Fixes] StatCredit`) was tried again on every frame; it is dropped with a warning.
+- A fault in one of the plugin's callbacks while a packet is read no longer stops the rest of the packet.
+- Player names are cleaned of control characters once, when a connection is let in, before they reach a log, a file or a message.
+- The time a dvergr ward is switched off for (`[DvergrTrade]`) is held to the seven days that can be bought when it is read, too.
+- `[RpcCensus]`: lines only for players who are in the game, and the file stays under a set size.
+- The plugin's own files (bans, the ledger, the web map's files) are replaced in one step, so a crash cannot leave half a file.
+
+### Changed
+
+- Warnings that can repeat are counted in one way everywhere: the first 20 are written, the rest counted, and the count starts again
+  after a quarter of an hour.
+- Three lookups are done once instead of for every object: the zones players are in, guardian stones and location icons.
+- The source: the long files are split into parts (no code file is longer than 600 lines), with one place each for player names,
+  repeated warnings and file writes. The split itself changed no code: the DLL before and after it is the same byte for byte.
+
 ## [1.36.2] - 2026-12-07
 
 ### Fixed
