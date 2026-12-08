@@ -49,9 +49,8 @@ than needed. Nothing here was seen used on a server.
 - The source: the long files are split into parts (but for one generated list of names, no code file is longer than 600 lines),
   with one place each for player names, repeated warnings and file writes. The split itself changed no code: the DLL before and
   after it is the same byte for byte.
-- The README is short now: what the plugin does, a table of the optional features with their switches, and what the plugin
-  touches on the server. The full description of every feature and of every setting moved, unchanged, to `docs/FEATURES.md` and
-  `docs/CONFIGURATION.md`.
+- The README is short now: what the plugin does and a table of the optional features with their switches. The full description
+  of every feature and of every setting moved, unchanged, to `docs/FEATURES.md` and `docs/CONFIGURATION.md`.
 
 ## [1.36.2] - 2026-12-07
 

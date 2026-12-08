@@ -66,13 +66,6 @@ Off until you switch them on. A server that changes no setting gets only the lis
 
 Each of these is described in full, with what it cannot do, in [docs/FEATURES.md](https://github.com/MistrCech/valheim-serverside/blob/main/docs/FEATURES.md); how they were tested is in [docs/TESTS.md](https://github.com/MistrCech/valheim-serverside/blob/main/docs/TESTS.md).
 
-## What it touches on the server
-
-- **Files:** its config, and for the features that are on, logs and state files next to the world's save (`<world>.guard.log`, `<world>.deaths.log` and the like).
-- **Network:** it opens no connection of its own and sends nothing anywhere. It talks to players only through the game's own networking.
-- **Operating system:** with `CpuAffinity` or `ProcessPriority` set, it calls the system's own functions for processor affinity and priority. On Windows the game's argument parser is given the command line as Windows splits it, because Unity drops an empty argument such as `-password ""`; no value is ever logged.
-- **Console:** it reads standard input for the commands above (`[Server] ConsoleCommands`).
-
 ## Installation
 
 1. Install [BepInExPack_Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/) 5.4.2350 or newer on the dedicated server.
