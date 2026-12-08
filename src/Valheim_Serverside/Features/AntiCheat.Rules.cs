@@ -169,6 +169,15 @@ namespace Valheim_Serverside.Features
 			if (info.plant)
 			{
 				long planted = zdo.GetLong(ZDOVars.s_plantTime, 0L);
+				// The planting time is the game's own word, and what grows goes by it. The game writes the server's clock, which it follows
+				// to within seconds; a time far from it is put right before anything is counted from it.
+				long clock = ZNet.instance.GetTime().Ticks;
+				if (planted != 0L && Math.Abs(planted - clock) > 5L * TimeSpan.TicksPerMinute)
+				{
+					GuardLog.Write($"{(peer != null ? Peers.CleanName(peer.m_playerName) : "?")} ({user}) planted {info.name} at {At(pos)} with a planting time {(planted - clock) / (double)TimeSpan.TicksPerMinute:0} min from the server's clock: set to now");
+					zdo.Set(ZDOVars.s_plantTime, clock);
+					planted = clock;
+				}
 				if (planted != 0L && (PaidPlanting() ? Group(born, user, peer, zdo, info, planted, pos) : Faster(user, peer, zdo, info, planted, pos)))
 				{
 					return;

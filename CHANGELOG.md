@@ -13,6 +13,11 @@ than needed. Nothing here was seen used on a server.
   (`NOT RUNNING, though enabled in the config: ...`), not only in one line at start-up.
 - `[CharacterGuard]`: a line in the guard log when a known character joins from another account than the one it was last seen
   with (a character file moved between accounts is honest, so nothing else happens).
+- `[CharacterGuard] MissingProgress` (`Ignore`, `Log`, `Kick`; `Log` by default): a game that does not send the list of raids its
+  character is ready for, which every game sends within seconds. Until now such a character was let in on what it wears alone,
+  without a word.
+- Console: a command that takes a player's name also takes the account (as `players` prints it), and says so when several players
+  online have the same name instead of picking the first.
 - The start-up check that warns when the game's code changed under a patch covers five more methods. Reviewed against Valheim 1.0.32.
 
 ### Fixed
@@ -20,6 +25,14 @@ than needed. Nothing here was seen used on a server.
 - The server checks more of what a player's game says about itself and about objects: which character is its own (ward guard,
   portal lock, item ledger, decay, location icons, night spawn guard), requests to destroy objects (`[WardGuard] DestroyRequests`),
   the hand-over of a ship's helm and of a saddle, and what kind of object a packet says an existing object is.
+- `[Fixes] StatCredit`: a hit on a tree or a rock is handed to the player it names only when that player's game sent it.
+- `[ItemLedger]`: an item counts as picked up, and a fish as caught, only when the player is beside it.
+- `[AntiCheat]`: a planting time far from the server's clock is set to the clock before anything is counted from it; a hit raises
+  a skill by no more than the most an attack in the game gives; and a character another game wrote to is named in the guard log.
+- Without the ward guard, an RPC that names another sender than the connection it came in on is dropped (with it,
+  `[WardGuard] Spoofing` decides, as before).
+- A message in the config that is not a valid format (`[ItemLedger] Message`, `AltarMessage`) is shown as written instead of
+  faulting.
 - `[WardGuard] DestroyLog` wrote `destroyed` for a piece that `DestroyRequests = On` had kept standing.
 - A hit whose handler failed (`[Fixes] StatCredit`) was tried again on every frame; it is dropped with a warning.
 - A fault in one of the plugin's callbacks while a packet is read no longer stops the rest of the packet.

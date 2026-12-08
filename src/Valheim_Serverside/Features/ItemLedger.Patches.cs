@@ -231,7 +231,7 @@ namespace Valheim_Serverside.Features
 				GuardLog.Write($"{account.name} ({account.id}) offered {__instance.m_bossItems} {item} at a boss altar; {missing} never got on this server: the altar refuses");
 				ServersidePlugin.logger.LogWarning($"Item ledger: {account.name} tried to summon a boss with {missing} {item} from another world");
 				PlayerMessages.Show(senderId, MessageHud.MessageType.Center,
-					string.Format(Configuration.itemLedgerAltarMessage.Value, missing, LocalizedName(item)));
+					Text(Configuration.itemLedgerAltarMessage.Value, missing, LocalizedName(item)));
 				return false;
 			}
 

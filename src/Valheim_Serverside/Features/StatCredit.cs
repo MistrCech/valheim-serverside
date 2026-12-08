@@ -54,7 +54,7 @@ namespace Valheim_Serverside.Features
 		private static bool s_replaying;
 
 		// True when the hit was taken over: the caller skips the vanilla handler.
-		private static bool TakeOver(ZNetView nview, Type component, string method, string rpc, HitData hit, params object[] args)
+		private static bool TakeOver(long sender, ZNetView nview, Type component, string method, string rpc, HitData hit, params object[] args)
 		{
 			if (s_replaying || hit == null || !ZNet.instance || !ZNet.instance.IsServer() || nview == null || !nview.IsValid())
 			{
@@ -66,8 +66,9 @@ namespace Valheim_Serverside.Features
 			long target;
 			if (owner == server)
 			{
+				// The attacker is what the hit says: it counts only when it is the character of the game that sent the hit.
 				target = AttackerPeer(hit);
-				if (target == 0L)
+				if (target == 0L || target != sender)
 				{
 					return false;
 				}
@@ -237,36 +238,36 @@ namespace Valheim_Serverside.Features
 		[HarmonyPatch(typeof(TreeBase), "RPC_Damage")]
 		public static class TreeBase_RPC_Damage_Patch
 		{
-			static bool Prefix(TreeBase __instance, HitData hit)
+			static bool Prefix(TreeBase __instance, long sender, HitData hit)
 			{
-				return !TakeOver(__instance.m_nview, typeof(TreeBase), "RPC_Damage", "RPC_Damage", hit, hit);
+				return !TakeOver(sender, __instance.m_nview, typeof(TreeBase), "RPC_Damage", "RPC_Damage", hit, hit);
 			}
 		}
 
 		[HarmonyPatch(typeof(TreeLog), "RPC_Damage")]
 		public static class TreeLog_RPC_Damage_Patch
 		{
-			static bool Prefix(TreeLog __instance, HitData hit)
+			static bool Prefix(TreeLog __instance, long sender, HitData hit)
 			{
-				return !TakeOver(__instance.m_nview, typeof(TreeLog), "RPC_Damage", "RPC_Damage", hit, hit);
+				return !TakeOver(sender, __instance.m_nview, typeof(TreeLog), "RPC_Damage", "RPC_Damage", hit, hit);
 			}
 		}
 
 		[HarmonyPatch(typeof(MineRock), "RPC_Hit")]
 		public static class MineRock_RPC_Hit_Patch
 		{
-			static bool Prefix(MineRock __instance, HitData hit, int hitAreaIndex)
+			static bool Prefix(MineRock __instance, long sender, HitData hit, int hitAreaIndex)
 			{
-				return !TakeOver(__instance.m_nview, typeof(MineRock), "RPC_Hit", "Hit", hit, hit, hitAreaIndex);
+				return !TakeOver(sender, __instance.m_nview, typeof(MineRock), "RPC_Hit", "Hit", hit, hit, hitAreaIndex);
 			}
 		}
 
 		[HarmonyPatch(typeof(MineRock5), "RPC_Damage")]
 		public static class MineRock5_RPC_Damage_Patch
 		{
-			static bool Prefix(MineRock5 __instance, HitData hit, int hitAreaIndex)
+			static bool Prefix(MineRock5 __instance, long sender, HitData hit, int hitAreaIndex)
 			{
-				return !TakeOver(__instance.m_nview, typeof(MineRock5), "RPC_Damage", "RPC_Damage", hit, hit, hitAreaIndex);
+				return !TakeOver(sender, __instance.m_nview, typeof(MineRock5), "RPC_Damage", "RPC_Damage", hit, hit, hitAreaIndex);
 			}
 		}
 	}

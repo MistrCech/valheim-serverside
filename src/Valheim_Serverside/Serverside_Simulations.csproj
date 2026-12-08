@@ -189,6 +189,7 @@
     <Compile Include="Features\Core.Routing.cs" />
     <Compile Include="Features\Core.Other.cs" />
     <Compile Include="Features\Core.Names.cs" />
+    <Compile Include="Features\Core.Sender.cs" />
     <Compile Include="Features\Core.ObjectKind.cs" />
     <Compile Include="Utils.cs" />
     <Compile Include="Peers.cs" />

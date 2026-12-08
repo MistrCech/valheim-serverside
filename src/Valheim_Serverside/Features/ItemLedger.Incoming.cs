@@ -497,6 +497,28 @@ namespace Valheim_Serverside.Features
 			return Vector3.Distance(player, zdo.GetPosition()) > 25f;
 		}
 
+		// A message from the config with its two places filled in; one that is not a format is shown as it is.
+		private static string Text(string format, object missing, string name)
+		{
+			try
+			{
+				return string.Format(format ?? "", missing, name);
+			}
+			catch (FormatException)
+			{
+				return format;
+			}
+		}
+
+		// A pickup, a catch and a holder emptied by hand all happen within reach of the player whose game asks.
+		private static bool Beside(long sender, ZDO zdo)
+		{
+			ZNetPeer peer = ZNet.instance.GetPeer(sender);
+			ZDO character = Peers.Character(peer);
+			Vector3 player = character != null ? character.GetPosition() : peer != null ? peer.m_refPos : zdo.GetPosition();
+			return Vector3.Distance(player, zdo.GetPosition()) <= PickupReach;
+		}
+
 		// Picked up, or a holder emptied by being destroyed: a DestroyZDO from that player.
 		public static void Destroyed(long sender, ZDO zdo)
 		{
@@ -505,8 +527,9 @@ namespace Valheim_Serverside.Features
 				return;
 			}
 			int prefab = zdo.GetPrefab();
+			bool beside = Beside(sender, zdo);
 			// A fresh fish out of the water is a catch; what it brought along went straight into the bag.
-			if (s_fishExtras.TryGetValue(prefab, out List<FishExtra> extras) && !ReadDrop(zdo, "").pickedUp && !Despawned(sender, zdo))
+			if (s_fishExtras.TryGetValue(prefab, out List<FishExtra> extras) && !ReadDrop(zdo, "").pickedUp && beside && !Despawned(sender, zdo))
 			{
 				Account angler = AccountOf(sender);
 				foreach (FishExtra extra in extras)
@@ -526,13 +549,25 @@ namespace Valheim_Serverside.Features
 					}
 					return;
 				}
+				if (!beside)
+				{
+					// Removed from afar is not a pickup (the owner's game stacking two heaps, or a game that asks for what it is not at).
+					if (Configuration.itemLedgerLogAll.Value)
+					{
+						GuardLog.Write($"{stack.count} {Label(item, stack.quality)} at {zdo.GetPosition():F0} was removed by the game of {AccountOf(sender)?.name ?? sender.ToString()}, who is not beside it: not counted as picked up");
+					}
+					return;
+				}
 				// What could not be explained when it was dropped is not counted in again.
 				In(AccountOf(sender), item, stack.count - missing, stack.quality, "picked up");
 				return;
 			}
 			if (s_fishPickups.TryGetValue(prefab, out KeyValuePair<string, int> fished))
 			{
-				In(AccountOf(sender), fished.Key, fished.Value, 1, "caught");
+				if (beside)
+				{
+					In(AccountOf(sender), fished.Key, fished.Value, 1, "caught");
+				}
 				return;
 			}
 			if (s_dumpingContainers.Contains(prefab))

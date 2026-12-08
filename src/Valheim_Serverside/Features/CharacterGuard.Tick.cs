@@ -148,6 +148,19 @@ namespace Valheim_Serverside.Features
 				return;
 			}
 
+			if (!haveEvents)
+			{
+				// Every game sends the list within seconds of its character. Without it what the character has done cannot be compared.
+				Action missing = Configuration.characterGuardMissingProgress.Value;
+				Act(peer, session, missing,
+					$"{name} ({account}) sent no list of the raids its character is ready for within {EventsWaitSeconds:0} s, which every game sends: its progress cannot be checked",
+					Configuration.characterGuardNewMessage.Value);
+				if (missing == Action.Kick)
+				{
+					return;
+				}
+			}
+
 			if (s_records.TryGetValue(id, out Record known))
 			{
 				List<string> changes = Changes(known, wearing, progress);

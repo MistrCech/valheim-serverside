@@ -125,6 +125,7 @@ Clients need nothing.
 | `[CharacterGuard] Enabled` | false | Check the characters players join with (see Character guard below). |
 | `[CharacterGuard] NewCharacters` | RequireFresh | `RequireFresh`: a character this world has not seen must still be ready for Eikthyr's raid and wear nothing beyond a level 1 workbench. `Allow`: every new character is let in and remembered. |
 | `[CharacterGuard] NewCharacterAction` | Kick | For a new character that is not fresh: `Kick` (after a message on their screen), `Log` or `Ignore`. |
+| `[CharacterGuard] MissingProgress` | Log | For a game that does not send the list of raids its character is ready for (every game does, within seconds): `Log`, `Kick` or `Ignore`. |
 | `[CharacterGuard] ChangedAway` | Log | For a known character that comes back wearing something new or with other progress: `Log`, `Kick` or `Ignore`. |
 | `[CharacterGuard] ExemptAdmins` | true | Admins are never checked. |
 | `[CharacterGuard] FreshEvent` | `army_eikthyr` | The raid a fresh character is still ready for. The game stops that once a character knows the antler, the bronze or iron pickaxe, hard antler or Eikthyr's trophy. |

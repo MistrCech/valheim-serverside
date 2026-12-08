@@ -154,6 +154,43 @@ namespace Valheim_Serverside.Features
 			return account;
 		}
 
+		// The most one hit raises a skill by is the hit's own word: held to the most any attack in the game gives.
+		private static float s_raiseCap;
+
+		private static float RaiseCap()
+		{
+			if (s_raiseCap > 0f)
+			{
+				return s_raiseCap;
+			}
+			float most = 1f;
+			try
+			{
+				foreach (GameObject prefab in ObjectDB.instance.m_items)
+				{
+					ItemDrop.ItemData.SharedData shared = prefab ? prefab.GetComponent<ItemDrop>()?.m_itemData?.m_shared : null;
+					if (shared == null)
+					{
+						continue;
+					}
+					foreach (Attack attack in new[] { shared.m_attack, shared.m_secondaryAttack })
+					{
+						if (attack != null && !float.IsNaN(attack.m_raiseSkillAmount))
+						{
+							most = Mathf.Max(most, attack.m_raiseSkillAmount);
+						}
+					}
+				}
+			}
+			catch (Exception e)
+			{
+				Fault(e);
+				return 100f;
+			}
+			s_raiseCap = Mathf.Min(most, 100f);
+			return s_raiseCap;
+		}
+
 		private static void Learned(ZNetPeer peer, ZDO character, Fighter f, HitData hit, Vector3 pos)
 		{
 			SkillAccount account = AccountOf(peer, character, f);
@@ -171,7 +208,7 @@ namespace Valheim_Serverside.Features
 			}
 			CombatBounds();
 			float step = s_skillStep.TryGetValue(key, out float s) ? s : 1f;
-			account.xp[key] += Mathf.Clamp(hit.m_skillRaiseAmount, 0f, 100f) * 1.5f * step * Skills_GainRate();
+			account.xp[key] += Mathf.Clamp(hit.m_skillRaiseAmount, 0f, RaiseCap()) * 1.5f * step * Skills_GainRate();
 			s_skillsDirty = true;
 			float least = Mathf.Max(0f, level - (s_skillBonus.TryGetValue(key, out float bonus) ? bonus : 0f));
 			int claimed = Mathf.Clamp(Mathf.FloorToInt(least), 0, 100);

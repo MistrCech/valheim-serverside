@@ -47,6 +47,7 @@ namespace PluginConfiguration
 		public static ConfigEntry<Valheim_Serverside.Features.CharacterGuard.NewCharacterPolicy> characterGuardNewCharacters;
 		public static ConfigEntry<Valheim_Serverside.Features.CharacterGuard.Action> characterGuardNewCharacterAction;
 		public static ConfigEntry<Valheim_Serverside.Features.CharacterGuard.Action> characterGuardChangedAway;
+		public static ConfigEntry<Valheim_Serverside.Features.CharacterGuard.Action> characterGuardMissingProgress;
 		public static ConfigEntry<bool> characterGuardExemptAdmins;
 		public static ConfigEntry<string> characterGuardFreshEvent;
 		public static ConfigEntry<string> characterGuardNewMessage;

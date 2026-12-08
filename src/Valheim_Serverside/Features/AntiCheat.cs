@@ -412,7 +412,7 @@ namespace Valheim_Serverside.Features
 		[HarmonyPatch(typeof(ZDO), "Deserialize", typeof(ZPackage))]
 		public static class ZDO_Deserialize_Patch
 		{
-			static void Postfix(ZDO __instance)
+			static void Postfix(ZDO __instance, bool __runOriginal)
 			{
 				ZNetPeer sender = s_sender;
 				if (sender == null)
@@ -425,7 +425,16 @@ namespace Valheim_Serverside.Features
 					// like any other new object for its first 1.2 s.)
 					if (__instance.GetPrefab() == s_playerPrefab && __instance.m_uid.UserID != sender.m_uid)
 					{
-						s_characterTampered[__instance.m_uid] = Time.time;
+						// Data that another guard did not let in has changed nothing in the character.
+						if (__runOriginal)
+						{
+							if (!s_characterTampered.ContainsKey(__instance.m_uid))
+							{
+								ZNetPeer written = ZNet.instance.GetPeer(__instance.m_uid.UserID);
+								GuardLog.Write($"the character of {(written != null ? Peers.CleanName(written.m_playerName) : __instance.m_uid.UserID.ToString())} was written to by the game of {Peers.CleanName(sender.m_playerName)}: the rules on what that character does are not held against it until it is made anew");
+							}
+							s_characterTampered[__instance.m_uid] = Time.time;
+						}
 						if (s_characterWrites.Count < 200)
 						{
 							s_characterWrites.Enqueue(new KeyValuePair<long, ZDOID>(sender.m_uid, __instance.m_uid));

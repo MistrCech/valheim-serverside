@@ -19,10 +19,21 @@ namespace Valheim_Serverside
 		{
 			problem = null;
 			List<ZNetPeer> online = ZNet.instance.GetPeers().Where(p => p.IsReady() && !string.IsNullOrEmpty(p.m_playerName)).ToList();
-			ZNetPeer exact = online.FirstOrDefault(p => string.Equals(p.m_playerName, name, StringComparison.OrdinalIgnoreCase));
-			if (exact != null)
+			// The account (as `players` prints it) names one connection whatever the characters are called.
+			ZNetPeer byAccount = online.FirstOrDefault(p => string.Equals(p.m_socket.GetHostName(), name, StringComparison.OrdinalIgnoreCase));
+			if (byAccount != null)
 			{
-				return exact;
+				return byAccount;
+			}
+			List<ZNetPeer> exact = online.Where(p => string.Equals(p.m_playerName, name, StringComparison.OrdinalIgnoreCase)).ToList();
+			if (exact.Count == 1)
+			{
+				return exact[0];
+			}
+			if (exact.Count > 1)
+			{
+				problem = $"{exact.Count} players online are called '{name}': name the account instead ({string.Join(", ", exact.Select(p => p.m_socket.GetHostName()))})";
+				return null;
 			}
 			List<ZNetPeer> starts = online.Where(p => p.m_playerName.StartsWith(name, StringComparison.OrdinalIgnoreCase)).ToList();
 			List<ZNetPeer> found = starts.Count > 0 ? starts : online.Where(p => p.m_playerName.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0).ToList();

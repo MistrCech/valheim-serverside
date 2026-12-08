@@ -84,6 +84,8 @@ namespace PluginConfiguration
 				"RequireFresh: a character this world has not seen must still be ready for Eikthyr's raid (knows nothing past the first boss) and wear nothing beyond a level 1 workbench. Allow: every new character is let in and remembered.");
 			characterGuardNewCharacterAction = config.Bind("CharacterGuard", "NewCharacterAction", Valheim_Serverside.Features.CharacterGuard.Action.Kick,
 				"What happens to a new character that is not fresh: Kick (after a message on their screen), Log, or Ignore.");
+			characterGuardMissingProgress = config.Bind("CharacterGuard", "MissingProgress", Valheim_Serverside.Features.CharacterGuard.Action.Log,
+				"A game that does not send the list of raids its character is ready for (every game sends it within seconds of the character appearing) cannot have its progress compared; only what the character wears is checked. Ignore, Log (a line in the guard log and a warning) or Kick (with NewCharacterMessage).");
 			characterGuardChangedAway = config.Bind("CharacterGuard", "ChangedAway", Valheim_Serverside.Features.CharacterGuard.Action.Log,
 				"What happens to a known character that comes back wearing something new, or with other progress than it had when it left: Log, Kick, or Ignore.");
 			characterGuardExemptAdmins = config.Bind<bool>("CharacterGuard", "ExemptAdmins", true,

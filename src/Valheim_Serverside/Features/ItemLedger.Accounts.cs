@@ -396,7 +396,7 @@ namespace Valheim_Serverside.Features
 			if (act && peerUid != 0L)
 			{
 				PlayerMessages.Show(peerUid, MessageHud.MessageType.Center,
-					string.Format(Configuration.itemLedgerMessage.Value, missing, LocalizedName(item)));
+					Text(Configuration.itemLedgerMessage.Value, missing, LocalizedName(item)));
 			}
 			return act;
 		}
