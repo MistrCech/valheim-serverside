@@ -115,6 +115,7 @@ namespace PluginConfiguration
 		public static ConfigEntry<int> decayMaxRemovals;
 		public static ConfigEntry<bool> decayExemptAdmins;
 		public static ConfigEntry<bool> decayLoginMessage;
+		public static ConfigEntry<bool> decayTended;
 
 		public static ConfigEntry<bool> rpcCensusEnabled;
 

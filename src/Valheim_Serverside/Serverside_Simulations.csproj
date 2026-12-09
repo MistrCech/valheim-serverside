@@ -153,6 +153,7 @@
     <Compile Include="Features\Decay.Scan.cs" />
     <Compile Include="Features\Decay.Bases.cs" />
     <Compile Include="Features\Decay.File.cs" />
+    <Compile Include="Features\Decay.Tended.cs" />
     <Compile Include="Features\AntiCheat.cs" />
     <Compile Include="Features\AntiCheat.People.cs" />
     <Compile Include="Features\AntiCheat.Tick.cs" />

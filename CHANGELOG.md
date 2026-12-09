@@ -1,3 +1,23 @@
+## [1.38.0] - 2026-12-09
+
+### Changed
+
+- `[Decay]`: the tamed animals and the crops in a base go with it (`[Decay] AnimalsAndCrops`, on by default; `false` for decay as
+  it was). Nobody built them, so a base that decayed left its pens and fields standing. A crop whose planter is known (the ward
+  guard records it as the crop grows) is a piece of its planter and is taken at the end of its base's fade. A tamed animal, and a
+  crop nobody is known to have planted, goes with the piece nearest to it within 30 m, also at the end of the fade, unless by then
+  somebody has built within 5 m of it, leads the animal or has taken it to another base, or the base is held again. Animals that
+  are not tamed, crops of kinds that also grow wild, crops inside the world's own locations and anything with no piece of a
+  player within 30 m are never touched.
+  With decay on, a server that updates will see this the next time a base decays: set `AnimalsAndCrops = false` first if the
+  animals should stay.
+
+### Added
+
+- Console: `decay strays [<x> <z> <radius>]` lists the tamed animals and the crops of nobody that have no piece of a player
+  within 30 m (what a base that decayed earlier left behind, and also an animal a player keeps away from anything built), and
+  `decay strays remove [<x> <z> <radius>]` takes them, except those a player stands by or leads.
+
 ## [1.37.0] - 2026-12-08
 
 A review of the whole code: what the server takes from a player's game on trust, what can fail quietly, and what is done more often

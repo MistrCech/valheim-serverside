@@ -322,6 +322,10 @@ namespace Valheim_Serverside.Features
 			{
 				return Clear();
 			}
+			if (sub == "strays")
+			{
+				return Strays(words);
+			}
 			if (sub == "scan")
 			{
 				string did = Scan();

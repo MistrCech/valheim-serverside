@@ -20,6 +20,8 @@ namespace Valheim_Serverside.Features
 				Dictionary<int, float> wards = new Dictionary<int, float>();
 				HashSet<int> bench = new HashSet<int>(), holders = new HashSet<int>(), portals = new HashSet<int>(), ships = new HashSet<int>(), containers = new HashSet<int>();
 				HashSet<int> notPieces = new HashSet<int>();
+				Dictionary<int, bool> tameable = new Dictionary<int, bool>();
+				HashSet<int> crops = new HashSet<int>();
 				foreach (GameObject prefab in ZNetScene.instance.m_prefabs)
 				{
 					if (!prefab || !prefab.GetComponent<ZNetView>())
@@ -56,7 +58,18 @@ namespace Valheim_Serverside.Features
 					{
 						ships.Add(hash);
 					}
+					if (prefab.GetComponent<Tameable>())
+					{
+						Character character = prefab.GetComponent<Character>();
+						tameable[hash] = character && character.m_tamed;
+					}
+					if (WorldIndex.IsCrop(prefab))
+					{
+						crops.Add(hash);
+					}
 				}
+				s_tameable = tameable;
+				s_crops = crops;
 				s_holders = holders;
 				s_bench = bench;
 				s_portals = portals;

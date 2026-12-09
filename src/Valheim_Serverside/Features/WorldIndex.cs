@@ -41,9 +41,9 @@ namespace Valheim_Serverside.Features
 			return true;
 		}
 
-		public enum Kind { Ward = 0, Portal = 1, BossStone = 2, Built = 3 }
-		private const int Kinds = 4;
-		private static readonly string[] s_kindNames = { "ward(s)", "portal(s)", "guardian stone(s)", "object(s) that can have a builder" };
+		public enum Kind { Ward = 0, Portal = 1, BossStone = 2, Built = 3, Tended = 4 }
+		private const int Kinds = 5;
+		private static readonly string[] s_kindNames = { "ward(s)", "portal(s)", "guardian stone(s)", "object(s) that can have a builder", "animal(s) that can be tamed and crop(s)" };
 
 		private const float AuditSeconds = 600f;
 		private const int AuditPerFrame = 20000;
@@ -51,8 +51,8 @@ namespace Valheim_Serverside.Features
 
 		// Per prefab, the kinds its objects are of: bit k for Kind k (a ward or a portal is also a piece).
 		private static readonly Dictionary<int, int> s_kindsOf = new Dictionary<int, int>();
-		private static readonly HashSet<ZDOID>[] s_sets = { new HashSet<ZDOID>(), new HashSet<ZDOID>(), new HashSet<ZDOID>(), new HashSet<ZDOID>() };
-		private static readonly List<ZDOID>[] s_lists = { new List<ZDOID>(), new List<ZDOID>(), new List<ZDOID>(), new List<ZDOID>() };
+		private static readonly HashSet<ZDOID>[] s_sets = { new HashSet<ZDOID>(), new HashSet<ZDOID>(), new HashSet<ZDOID>(), new HashSet<ZDOID>(), new HashSet<ZDOID>() };
+		private static readonly List<ZDOID>[] s_lists = { new List<ZDOID>(), new List<ZDOID>(), new List<ZDOID>(), new List<ZDOID>(), new List<ZDOID>() };
 		private static readonly bool[] s_dirty = new bool[Kinds];
 		private static readonly List<ZDOID> s_empty = new List<ZDOID>();
 		private static ZDOMan s_man;
@@ -66,8 +66,8 @@ namespace Valheim_Serverside.Features
 		private static int s_auditPhase, s_auditSector, s_auditKind, s_auditPos, s_auditCount, s_auditFrames, s_auditObjects, s_audits;
 		private static ZDOID[] s_auditIds = new ZDOID[0];
 		private static double s_auditMs, s_auditWorstMs;
-		private static readonly HashSet<ZDOID>[] s_seen = { new HashSet<ZDOID>(), new HashSet<ZDOID>(), new HashSet<ZDOID>(), new HashSet<ZDOID>() };
-		private static readonly List<ZDOID>[] s_missing = { new List<ZDOID>(), new List<ZDOID>(), new List<ZDOID>(), new List<ZDOID>() };
+		private static readonly HashSet<ZDOID>[] s_seen = { new HashSet<ZDOID>(), new HashSet<ZDOID>(), new HashSet<ZDOID>(), new HashSet<ZDOID>(), new HashSet<ZDOID>() };
+		private static readonly List<ZDOID>[] s_missing = { new List<ZDOID>(), new List<ZDOID>(), new List<ZDOID>(), new List<ZDOID>(), new List<ZDOID>() };
 		private static readonly int[] s_missingCount = new int[Kinds], s_staleCount = new int[Kinds];
 
 		public static List<ZDOID> Wards => Get(Kind.Ward);
@@ -75,6 +75,37 @@ namespace Valheim_Serverside.Features
 		public static List<ZDOID> BossStones => Get(Kind.BossStone);
 		// In the order the world had them when the index was made; what is made later goes anywhere in it.
 		public static List<ZDOID> Built => Get(Kind.Built);
+		// The animals that can be tamed (tamed or not: that is in their data, and changes) and the crops (what a plant grows into
+		// and can be picked), for the decay: what lives in a base and has no builder.
+		public static List<ZDOID> Tended => Get(Kind.Tended);
+
+		// The prefabs a plant grows into that can be picked: carrots, barley, mushrooms that were planted. Not the trees.
+		private static HashSet<string> s_cropNames;
+
+		internal static bool IsCrop(GameObject prefab)
+		{
+			if (s_cropNames == null)
+			{
+				HashSet<string> names = new HashSet<string>();
+				foreach (GameObject known in ZNetScene.instance.m_prefabs)
+				{
+					Plant plant = known ? known.GetComponent<Plant>() : null;
+					if (!plant || plant.m_grownPrefabs == null)
+					{
+						continue;
+					}
+					foreach (GameObject grown in plant.m_grownPrefabs)
+					{
+						if (grown && grown.GetComponent<Pickable>())
+						{
+							names.Add(grown.name);
+						}
+					}
+				}
+				s_cropNames = names;
+			}
+			return prefab && s_cropNames.Contains(prefab.name);
+		}
 
 		// True once the index can answer: the world and the prefabs are there. Makes it on the first call.
 		public static bool Ready()
@@ -145,6 +176,10 @@ namespace Valheim_Serverside.Features
 			if (prefab.GetComponent<BossStone>())
 			{
 				kinds |= Bit(Kind.BossStone);
+			}
+			if (prefab.GetComponent<Tameable>() || IsCrop(prefab))
+			{
+				kinds |= Bit(Kind.Tended);
 			}
 			return kinds;
 		}

@@ -55,10 +55,14 @@ namespace Valheim_Serverside.Features
 		// What is in a base that an operator would not want to lose unseen.
 		private static string Kinds(IEnumerable<Piece> pieces)
 		{
-			int portals = 0, ships = 0, chests = 0;
+			int portals = 0, ships = 0, chests = 0, crops = 0;
 			foreach (Piece p in pieces)
 			{
-				if (s_portals.Contains(p.prefab))
+				if (p.tended != TendedNot)
+				{
+					crops++;
+				}
+				else if (s_portals.Contains(p.prefab))
 				{
 					portals++;
 				}
@@ -83,6 +87,10 @@ namespace Valheim_Serverside.Features
 			if (chests > 0)
 			{
 				parts.Add(chests + " chest(s)");
+			}
+			if (crops > 0)
+			{
+				parts.Add(crops + " crop(s)");
 			}
 			return parts.Count == 0 ? "" : " [" + string.Join(", ", parts) + "]";
 		}
@@ -221,9 +229,16 @@ namespace Valheim_Serverside.Features
 			// The ward goes first, but not at once: within a day (a tenth of the fade), so that a mistake can be put right before it is gone for good.
 			long wardAt = from + Math.Min(WardGraceSeconds, (end - from) / 10);
 			bool hasWard = false;
-			List<Piece> rest = new List<Piece>();
+			List<Piece> rest = new List<Piece>(), crops = new List<Piece>();
 			foreach (Piece piece in b.pieces)
 			{
+				// a crop goes last, with the end of the base
+				if (piece.tended != TendedNot)
+				{
+					crops.Add(piece);
+					Stamp(piece.id, end, id);
+					continue;
+				}
 				if (c.tier == Tier.Ward && piece.id == c.ward)
 				{
 					hasWard = true;
@@ -240,8 +255,8 @@ namespace Valheim_Serverside.Features
 			{
 				Stamp(order[i].id, first + (long)(Math.Max(0L, end - first) * (i + 1.0) / order.Count), id);
 			}
-			episode.pieces += order.Count + (hasWard ? 1 : 0);
-			Say(did, $"the {TierName(c.tier)} of {episode.owner} ({c.key}) {(joined ? "goes on decaying" : "starts to decay")}: {string.Join(", ", c.keepers.Select(Name))} last active {c.activity:yyyy-MM-dd}; {order.Count + (hasWard ? 1 : 0)} piece(s){Kinds(b.pieces)} ({Spread(b)}) go {(joined ? "before the end of its fade" : $"over the next {fade / 86400.0:0.#} days")}{(hasWard ? "; its ward is the first to go" : "")}");
+			episode.pieces += order.Count + crops.Count + (hasWard ? 1 : 0);
+			Say(did, $"the {TierName(c.tier)} of {episode.owner} ({c.key}) {(joined ? "goes on decaying" : "starts to decay")}: {string.Join(", ", c.keepers.Select(Name))} last active {c.activity:yyyy-MM-dd}; {order.Count + crops.Count + (hasWard ? 1 : 0)} piece(s){Kinds(b.pieces)} ({Spread(b)}) go {(joined ? "before the end of its fade" : $"over the next {fade / 86400.0:0.#} days")}{(hasWard ? "; its ward is the first to go" : "")}");
 		}
 
 		// The mark off a piece; one that was worn out is whole again. The mark is overwritten with zeros, not taken out: a game that holds

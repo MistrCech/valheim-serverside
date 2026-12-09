@@ -64,7 +64,9 @@ namespace Valheim_Serverside.Features
 		Players are told shortly after they join: a base that is decaying, and one that starts to soon. The server console
 		has `decay` (who is away and for how long, every base and its stage), `decay away <player|all> <days>`,
 		`decay exempt <player>`, `decay unexempt <player>`, `decay clear` (unmark everything, mend what is worn, forget the
-		episodes) and `decay scan`.
+		episodes), `decay scan` and `decay strays`.
+
+		The tamed animals and the crops in a base go with it ([Decay] AnimalsAndCrops, Decay.Tended.cs).
 	*/
 	public partial class Decay : IFeature
 	{
@@ -124,6 +126,9 @@ namespace Valheim_Serverside.Features
 			public long stampAt;
 			public int stampEpisode;
 			public ZDOID partner;
+			// TendedNot: a piece. Otherwise a crop or a tamed animal (Decay.Tended.cs), and for an animal the player it follows.
+			public int tended;
+			public string follows;
 		}
 
 		private struct Protector

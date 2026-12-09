@@ -86,6 +86,7 @@ namespace Valheim_Serverside.Features
 		private static bool CollectOnline()
 		{
 			s_online.Clear();
+			s_onlineNames.Clear();
 			s_peerPositions.Clear();
 			bool someoneLoading = false;
 			foreach (ZNetPeer peer in ZNet.instance.GetPeers())
@@ -108,6 +109,10 @@ namespace Valheim_Serverside.Features
 					someoneLoading = true;
 				}
 				s_peerPositions.Add(peer.GetRefPos());
+				if (!string.IsNullOrEmpty(peer.m_playerName))
+				{
+					s_onlineNames.Add(peer.m_playerName);
+				}
 			}
 			return someoneLoading;
 		}
@@ -241,6 +246,33 @@ namespace Valheim_Serverside.Features
 					});
 				}
 			}
+			// The crops and the tamed animals: nobody built them, so the pass above went by them. A crop whose planter is known is a piece
+			// of its planter from here on; the others are told below which base they go with.
+			List<Piece> tended = new List<Piece>();
+			if (Configuration.decayTended.Value && WorldIndex.Ready())
+			{
+				ZDOID[] living = WorldIndex.Tended.ToArray();
+				for (int i = 0; i < living.Length; i++)
+				{
+					if ((i & 255) == 255 && Spent())
+					{
+						yield return true;
+					}
+					ZDO zdo = ZDOMan.instance.GetZDO(living[i]);
+					if (zdo == null || !AsTended(zdo, zdo.GetPrefab(), out Piece one))
+					{
+						continue;
+					}
+					if (one.tended == TendedPlanted)
+					{
+						pieces.Add(one);
+					}
+					else
+					{
+						tended.Add(one);
+					}
+				}
+			}
 			if (builtButSkipped != null)
 			{
 				s_notPiecesChecked = true;
@@ -344,7 +376,8 @@ namespace Valheim_Serverside.Features
 				}
 				Candidate best = Best(piece, protectors, grid);
 				bestOf[piece.id] = best;
-				if (best.start > now)
+				// a crop rests on nothing: it holds no piece next to it
+				if (best.start > now && piece.tended == TendedNot)
 				{
 					long cell = CellOf(piece.at);
 					if (!shelter.TryGetValue(cell, out List<Vector3> list))
@@ -361,9 +394,14 @@ namespace Valheim_Serverside.Features
 				{
 					return true;
 				}
-				if (s_ships.Contains(piece.prefab) && s_peerPositions.Any(p => (p.x - piece.at.x) * (p.x - piece.at.x) + (p.z - piece.at.z) * (p.z - piece.at.z) < ShipWatchMetres * ShipWatchMetres))
+				if ((s_ships.Contains(piece.prefab) || piece.tended == TendedAnimal) && s_peerPositions.Any(p => (p.x - piece.at.x) * (p.x - piece.at.x) + (p.z - piece.at.z) * (p.z - piece.at.z) < ShipWatchMetres * ShipWatchMetres))
 				{
 					return true;
+				}
+				if (piece.tended != TendedNot)
+				{
+					// a crop or an animal rests on nothing
+					return false;
 				}
 				long cx = (long)Math.Floor(piece.at.x / TouchMetres), cz = (long)Math.Floor(piece.at.z / TouchMetres);
 				for (long dx = -1; dx <= 1; dx++)
@@ -384,6 +422,93 @@ namespace Valheim_Serverside.Features
 				someoneLoading = CollectOnline();
 				strike = write && !someoneLoading && !s_saveFailing;
 			}
+
+			// The tamed animals and the crops of nobody: each goes with the piece nearest to it. One that stands by a marked piece is
+			// marked with that piece's episode, to go at the end of its fade; a marked one stays so until somebody takes it over.
+			if (tended.Count > 0)
+			{
+				Surroundings around = new Surroundings();
+				foreach (Piece t in tended)
+				{
+					around.Want(t.at);
+				}
+				foreach (Piece piece in marked)
+				{
+					around.Add(piece, true);
+					if ((++turn & 255) == 0 && Spent())
+					{
+						yield return true;
+					}
+				}
+				foreach (Piece piece in unmarked)
+				{
+					around.Add(piece, false);
+					if ((++turn & 255) == 0 && Spent())
+					{
+						yield return true;
+					}
+				}
+				// the marked pieces each episode has left, before the animals and crops are counted in
+				Dictionary<int, int> piecesLeft = new Dictionary<int, int>(remaining);
+				Dictionary<int, int> animalsJoined = new Dictionary<int, int>(), cropsJoined = new Dictionary<int, int>();
+				int released = 0;
+				for (int ti = 0; ti < tended.Count; ti++)
+				{
+					if ((ti & 31) == 31 && Spent())
+					{
+						yield return true;
+					}
+					Piece t = tended[ti];
+					int nearest = around.Nearest(t.at, t.stampEpisode, out bool any, out bool adopted, out bool ownNear);
+					bool led = Led(t);
+					if (t.stampEpisode == 0 || t.stampAt == 0L)
+					{
+						if ((t.stampEpisode != 0 || t.stampAt != 0L) && write)
+						{
+							Unstamp(ZDOMan.instance.GetZDO(t.id), t.prefab);
+						}
+						if (!write || led || adopted || nearest == 0 || !byId.TryGetValue(nearest, out Episode joins))
+						{
+							continue;
+						}
+						t.stampAt = Math.Max(nowUnix, Unix(joins.started) + (long)joins.fadeSeconds);
+						t.stampEpisode = nearest;
+						Stamp(t.id, t.stampAt, nearest);
+						Dictionary<int, int> joined = t.tended == TendedAnimal ? animalsJoined : cropsJoined;
+						joined[nearest] = (joined.TryGetValue(nearest, out int sofar) ? sofar : 0) + 1;
+					}
+					else
+					{
+						bool known = byId.TryGetValue(t.stampEpisode, out Episode of) && s_episodes.ContainsKey(of.key);
+						// the base is held again and nothing of it is marked any more: what lived in it stays too
+						bool back = known && heldAgain.ContainsKey(t.stampEpisode) && !(piecesLeft.TryGetValue(t.stampEpisode, out int pl) && pl > 0);
+						// taken to another base: the piece nearest to it is not marked, and nothing of its own base is near
+						bool moved = any && nearest == 0 && !ownNear;
+						if (!known || led || adopted || back || moved)
+						{
+							if (write)
+							{
+								Unstamp(ZDOMan.instance.GetZDO(t.id), t.prefab);
+								released++;
+							}
+							continue;
+						}
+					}
+					remaining[t.stampEpisode] = (remaining.TryGetValue(t.stampEpisode, out int count) ? count : 0) + 1;
+					marked.Add(t);
+				}
+				foreach (int id in animalsJoined.Keys.Union(cropsJoined.Keys).ToList())
+				{
+					Episode e = byId[id];
+					animalsJoined.TryGetValue(id, out int animals);
+					cropsJoined.TryGetValue(id, out int crops);
+					Say(did, $"{animals} tamed animal(s) and {crops} crop(s) go with the {TierName(e.tier)} of {Peers.CleanName(e.owner)} ({e.key}), at the end of its fade");
+				}
+				if (released > 0)
+				{
+					Say(did, $"{released} tamed animal(s) or crop(s) are no longer marked: somebody built by them, leads them or took them to another base, or their base is held again");
+				}
+			}
 			List<Piece> due = new List<Piece>(), worn = new List<Piece>();
 			foreach (Piece piece in marked)
 			{
@@ -402,7 +527,7 @@ namespace Valheim_Serverside.Features
 			}
 
 			// 3. carried out
-			int removed = 0;
+			int removed = 0, removedAnimals = 0, removedCrops = 0;
 			Dictionary<string, int> takenFrom = new Dictionary<string, int>();
 			if (strike)
 			{
@@ -411,6 +536,14 @@ namespace Valheim_Serverside.Features
 					if (Remove(piece.id))
 					{
 						removed++;
+						if (piece.tended == TendedAnimal)
+						{
+							removedAnimals++;
+						}
+						else if (piece.tended != TendedNot)
+						{
+							removedCrops++;
+						}
 						remaining[piece.stampEpisode] = remaining[piece.stampEpisode] - 1;
 						string label = byId.TryGetValue(piece.stampEpisode, out Episode of) ? $"{TierName(of.tier)} of {Peers.CleanName(of.owner)}" : "?";
 						takenFrom[label] = takenFrom.TryGetValue(label, out int taken) ? taken + 1 : 1;
@@ -422,7 +555,9 @@ namespace Valheim_Serverside.Features
 				}
 				if (removed > 0)
 				{
-					Say(did, $"{removed} piece(s) taken down ({string.Join(", ", takenFrom.Select(kv => kv.Key + " x" + kv.Value))}), {due.Count - removed} more due and waiting for the next pass");
+					Say(did, $"{removed} piece(s) taken down ({string.Join(", ", takenFrom.Select(kv => kv.Key + " x" + kv.Value))})"
+						+ (removedAnimals + removedCrops > 0 ? $", of them {removedAnimals} tamed animal(s) and {removedCrops} crop(s)" : "")
+						+ $", {due.Count - removed} more due and waiting for the next pass");
 				}
 			}
 			else if (mode == Mode.DryRun && due.Count != s_dryDue)

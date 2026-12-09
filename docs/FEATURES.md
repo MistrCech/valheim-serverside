@@ -129,7 +129,7 @@ Every refusal is written to `<world>.guard.log` with the player's name, so an at
 
 ## Base decay
 
-With `[Decay] Mode` the server takes down what players built and left. A piece is held by a ward that is switched on over it (14 + 10 days of grace and fade by default), by a workbench within `WorkbenchRadius` (7 + 10) and by its builder (3 + 4); when the last claim has lapsed the base goes over that claim's fade, the ward first. A player counts as active after `ActiveMinutes` (10) in one go, nothing is taken down while one of the players who hold the base is online, the clock counts only the time the server runs under decay, and a piece is unmarked again when a holder comes back. Start with `DryRun`.
+With `[Decay] Mode` the server takes down what players built and left. A piece is held by a ward that is switched on over it (14 + 10 days of grace and fade by default), by a workbench within `WorkbenchRadius` (7 + 10) and by its builder (3 + 4); when the last claim has lapsed the base goes over that claim's fade, the ward first. A player counts as active after `ActiveMinutes` (10) in one go, nothing is taken down while one of the players who hold the base is online, the clock counts only the time the server runs under decay, and a piece is unmarked again when a holder comes back. The tamed animals and the crops in a base go with it, at the end of its fade (`AnimalsAndCrops`). Start with `DryRun`.
 
 The claims, what happens in an episode, coming back, what players are told, who is left out, the console and what it does not do: [docs/DECAY.md](https://github.com/MistrCech/valheim-serverside/blob/main/docs/DECAY.md).
 

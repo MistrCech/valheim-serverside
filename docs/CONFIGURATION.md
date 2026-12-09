@@ -101,6 +101,7 @@ Every setting of Sarkastic.gg Dedicated Simulation. What the features do is in [
 | `[Decay] MaxRemovals` | 200 | Most pieces taken down in one pass. |
 | `[Decay] ExemptAdmins` | false | Admins' characters count as always active (the server learns that a character is an admin when it is online). Off by default: nobody is exempt unless named with `decay exempt`. |
 | `[Decay] LoginMessage` | true | Tell a player half a minute after they join about their bases that are decaying or will start to in three days. |
+| `[Decay] AnimalsAndCrops` | true | The tamed animals and the crops in a base go with it: a crop whose planter is known (recorded by the ward guard) as a piece of its planter, a tamed animal or a crop of nobody with the piece nearest to it within 30 m, at the end of the base's fade. Animals that are not tamed and wild crops are never touched. `false`: only what players built decays. See [Base decay](DECAY.md). |
 | `[AntiCheat] Enabled` | false | Look at what players' games create and take away or kick for what the game cannot make (see [Anti-cheat](FEATURES.md#anti-cheat)). Needs a restart to switch on. |
 | `[AntiCheat] Action` | Kick | What happens when a rule that is On is broken: `Log` (write it down), `Revert` (also take the object away), `Kick` (also tell the player in the middle of the screen and remove them six seconds later; they can come back and what breaks a rule is taken away again). |
 | `[AntiCheat] ExemptAdmins` | true | Admins are not held to the rules. |

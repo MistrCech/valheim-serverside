@@ -37,7 +37,7 @@ namespace Valheim_Serverside
 	{
 		private const string Commands = "save | stop | players | give <item> <amount> <player> | broadcast <text> | event <name> <player> | events"
 			+ " | tp <player|all> <x> <z> | tp <player|all> <x> <y> <z> | tp <player|all> start | tp <player|all> to <player> | pos [player|all] | heal <player|all> [amount] | spawn <prefab> [amount] [level] <player>"
-			+ " | characters | allow <character> | decay [away <player|all> <days> | exempt <player> | unexempt <player> | scan] | anticheat [status | scan | revert [all]] | help"
+			+ " | characters | allow <character> | decay [away <player|all> <days> | exempt <player> | unexempt <player> | scan | strays [remove] [<x> <z> <radius>]] | anticheat [status | scan | revert [all]] | help"
 			+ " -- anything else goes to the game console: kick, ban, unban, banned, stopevent, devcommands, skiptime ...";
 
 		private static readonly ConcurrentQueue<string> s_commands = new ConcurrentQueue<string>();
@@ -228,7 +228,7 @@ namespace Valheim_Serverside
 						Reply(!worldLoaded ? "no world loaded" : words.Length < 2 ? "usage: allow <character>" : Features.CharacterGuard.Allow(string.Join(" ", words, 1, words.Length - 1)));
 						break;
 					case "decay":
-						// decay: who is away and every base's stage; decay away|exempt|unexempt <player> ...; decay scan: a pass now
+						// decay: who is away and every base's stage; decay away|exempt|unexempt <player> ...; decay scan: a pass now; decay strays: animals and crops left behind
 						Reply(worldLoaded ? Features.Decay.Console(words) : "no world loaded");
 						break;
 					case "anticheat":
