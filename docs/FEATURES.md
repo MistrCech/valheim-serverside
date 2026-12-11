@@ -162,7 +162,7 @@ The server does not see a player's mods -- the game tells it nothing about them 
 | `Cultivated` | is a crop on ground that is not cultivated (the server has the ground only near players, a moment behind) | LogOnly, warns first |
 | `Burst` | is the 15th piece from a player in three seconds (the game places one in 0.4 s; a stalled connection that delivers everything at once looks the same) | LogOnly |
 | `Health` | is a piece with more health than its prefab can have (skill mods make pieces tougher on purpose) | LogOnly |
-| `Rotation` | is a piece tilted, or not turned in a multiple of 22.5 degrees (the free-rotation mods; a piece the physics moved, too) | LogOnly |
+| `Rotation` | is a piece tilted, or not turned in a multiple of 22.5 degrees (the free-rotation mods; ships, carts and other pieces the physics moves are not judged) | LogOnly |
 | `Teleport` | is a character that moved 250 m between two looks (every 2 s; looks 1 to 8 s apart count) with no portal within 20 m of either end, neither in a dungeon | LogOnly |
 | `Speed` | is a character that moved faster than 30 m/s sideways in two looks in a row | LogOnly |
 | `Unhurt` | is a character that a lethal hit leaves at exactly 1 health twice in ten minutes (the game's god mode clamps to 1.0), or that 8 hits in a row, from creatures, which were worth more than its armour and any protection shield could take, did not lower the health | Off, warns first |

@@ -58,6 +58,17 @@ namespace Valheim_Serverside.Features
 			return s_buildable;
 		}
 
+		// A piece that moves after it is placed: the game's physics turns it, not the player's build mode.
+		private static bool Settles(GameObject prefab)
+		{
+			if (prefab.GetComponent<Ship>() != null || prefab.GetComponent<Vagon>() != null)
+			{
+				return true;
+			}
+			Rigidbody body = prefab.GetComponent<Rigidbody>();
+			return body != null && !body.isKinematic;
+		}
+
 		private static Info InfoOf(int hash)
 		{
 			if (s_info.TryGetValue(hash, out Info info))
@@ -81,8 +92,9 @@ namespace Valheim_Serverside.Features
 				character = prefab.GetComponent<Character>() != null,
 				container = prefab.GetComponent<Container>() != null,
 				item = drop != null && drop.m_itemData != null && drop.m_itemData.m_shared != null,
-				// Vines are put against a wall and turned to it, and so are a few other pieces; they are not judged by their turn.
-				tilting = (plant != null && plant.m_attachDistance > 0f)
+				// Vines are put against a wall and turned to it, and so are a few other pieces; a ship, a cart and anything else with a body of
+				// its own is laid down by the game's physics, on the water or on a slope. They are not judged by their turn.
+				tilting = (plant != null && plant.m_attachDistance > 0f) || Settles(prefab)
 			};
 			if (info.item)
 			{

@@ -1,3 +1,11 @@
+## [1.38.1] - 2026-12-11
+
+### Fixed
+
+- `[AntiCheat] Rotation` no longer judges ships, carts, battering rams and other pieces that the game's physics moves after they
+  are placed: they lie tilted on the water or on a slope, and every one a player built was written down as a finding (with the
+  rule set to `On`, the builder would have been acted on). The rule still finds a tilted wall or floor.
+
 ## [1.38.0] - 2026-12-09
 
 ### Changed

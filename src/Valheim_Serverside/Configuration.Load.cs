@@ -316,7 +316,7 @@ namespace PluginConfiguration
 			antiCheatHealth = config.Bind("AntiCheat", "Health", Valheim_Serverside.Features.AntiCheat.Mode.LogOnly,
 				"A piece with more health than its prefab can have (indestructible pieces of the build-anything hammers). LogOnly by default: skill and building mods make pieces tougher on purpose. Off, LogOnly or On.");
 			antiCheatRotation = config.Bind("AntiCheat", "Rotation", Valheim_Serverside.Features.AntiCheat.Mode.LogOnly,
-				"A piece turned in a way the build mode does not offer: tilted, or not in a multiple of 22.5 degrees about the vertical (the free-rotation mods). LogOnly by default: it breaks nothing but the look. Off, LogOnly or On.");
+				"A piece turned in a way the build mode does not offer: tilted, or not in a multiple of 22.5 degrees about the vertical (the free-rotation mods). Ships, carts and other pieces that the game's physics moves are not judged. LogOnly by default: it breaks nothing but the look. Off, LogOnly or On.");
 
 			antiCheatFields = config.Bind("AntiCheat", "Fields", Valheim_Serverside.Features.AntiCheat.Mode.On,
 				"An object that a player's game created with per-object field overrides (the key HasFields: invulnerable, invisible, enormous). The game writes it for one thing only, the console's spawn command given component fields, which the build-anything admin hammers use as well. A plain spawn does not write it. Off, LogOnly or On.");
