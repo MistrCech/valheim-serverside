@@ -52,6 +52,10 @@ namespace PluginConfiguration
 		public static ConfigEntry<string> characterGuardFreshEvent;
 		public static ConfigEntry<string> characterGuardNewMessage;
 		public static ConfigEntry<string> characterGuardChangedMessage;
+		public static ConfigEntry<string> characterGuardForbiddenNames;
+		public static ConfigEntry<Valheim_Serverside.Features.CharacterGuard.Action> characterGuardForbiddenNameAction;
+		public static ConfigEntry<string> characterGuardForbiddenNamesExempt;
+		public static ConfigEntry<string> characterGuardForbiddenNameMessage;
 
 		public static ConfigEntry<Valheim_Serverside.Features.ItemLedger.Mode> itemLedgerMode;
 		public static ConfigEntry<string> itemLedgerItems;

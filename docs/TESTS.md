@@ -479,3 +479,20 @@ In run B the first hit on the `MineRock_Copper`, the one that handed it over, wa
 -770809673`, the hash of `RPC_Hit`, as `MineRock` registers its handler as `Hit`; the area's health went 20, 18, 16 over three hits.
 The fix keeps the handler's name (run on the server by reflection) and the RPC name (sent to the owner) apart. In run C the health went
 20, 18, 16, 14 and every hit counted. No exception on the server in any run; the guard log had no line about the bot's hits.
+
+## Chat log and forbidden character names (unreleased)
+
+**Chat log.** `[ChatLog] Enabled` on a copy of the live world (game 1.0.32) with four simulated players (A to D), whose chat is what a client sends: the routed RPC
+`Say` to the player's own character, the routed RPC `ChatMessage` with no target object. Three runs (`chatrun.sh <label> on|off|whispers`), 13 checks each, 0 failed:
+a shout, a say, a whisper (a line only in `whispers`), a map ping and a shout of blanks (no line), three copies of one shout to three recipients (one line) and the same
+text 3.3 s later (a second line), a `Say` to another player's character (no line), a text with a quote, a backslash, a line break, a tab, a `<color>` tag, an emoji, U+2028 and a
+bell (one line that parses as JSON and holds the text back as sent, trimmed), a name in the message that is not the connection's (the connection's is written), 800
+characters (500 written) and an emoji across the cut (499 written), cut-short parameters and chat types 9 and -1 (no line; one warning for the short package); with
+the feature off no file and no line. What was not tested: a real client (only simulated ones), a platform with a relations provider.
+
+**Forbidden names.** (The names below are neutral stand-ins for the sample word and names the kit uses.) `[CharacterGuard] Enabled` with `ForbiddenNames = blueforge` and two simulated players, A `Blue-Forge-UlV` and B `Ulf` (`namerun.sh <label>
+kick|exemptid|exemptacct|log|empty`): first the normaliser (the five names that match, three that do not, an empty list, a two-letter word, the word returned as
+configured, Cyrillic look-alikes and accents), then the joins. With `Kick`: A's guard-log line ends `: kicked`, A is shown the message and is gone from the server's
+peers, is not in the list of known characters (nor in `<world>.characters.txt`), and B is let in; with A's character id or account id in `ForbiddenNamesExempt` A is let
+in with no line; with `Log` the line ends `: logged` and A is let in; with the list empty nobody is stopped. 20, 18, 18, 19 and 17 checks, 0 failed. What was not
+tested: an admin (`ExemptAdmins`), a real client, the names of real players.

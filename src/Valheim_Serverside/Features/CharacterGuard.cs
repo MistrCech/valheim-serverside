@@ -72,6 +72,8 @@ namespace Valheim_Serverside.Features
 			public float kickAt = -1f;
 			public bool kicked;
 			public float welcomeAt = -1f;
+			// the forbidden-name check was made (once for a session)
+			public bool nameChecked;
 		}
 
 		private static readonly Dictionary<long, Record> s_records = new Dictionary<long, Record>();

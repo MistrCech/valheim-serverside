@@ -116,6 +116,7 @@
     <Compile Include="Features\CharacterGuard.cs" />
     <Compile Include="Features\CharacterGuard.Tick.cs" />
     <Compile Include="Features\CharacterGuard.Rules.cs" />
+    <Compile Include="Features\CharacterGuard.Names.cs" />
     <Compile Include="Features\CharacterGuard.File.cs" />
     <Compile Include="Features\CharacterGuard.Admin.cs" />
     <Compile Include="Features\ItemLedger.cs" />

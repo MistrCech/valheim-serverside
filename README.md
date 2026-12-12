@@ -45,7 +45,7 @@ Off until you switch them on. A server that changes no setting gets only the lis
 
 | Feature | Switch | What it does |
 |---|---|---|
-| [Character guard](https://github.com/MistrCech/valheim-serverside/blob/main/docs/FEATURES.md#character-guard) | `[CharacterGuard] Enabled` | Checks the characters players join with: one this world has not seen must be fresh, and a known one that comes back changed was played elsewhere. Logs, or kicks. |
+| [Character guard](https://github.com/MistrCech/valheim-serverside/blob/main/docs/FEATURES.md#character-guard) | `[CharacterGuard] Enabled` | Checks the characters players join with: one this world has not seen must be fresh, and a known one that comes back changed was played elsewhere; optionally a name that holds a word you list (the name of your server). Logs, or kicks. |
 | [Item ledger](https://github.com/MistrCech/valheim-serverside/blob/main/docs/FEATURES.md#item-ledger) | `[ItemLedger] Mode` | An account per character of the items that lock progress. Items that came from another world are logged, or taken away. |
 | [Night spawn guard](https://github.com/MistrCech/valheim-serverside/blob/main/docs/FEATURES.md#night-spawn-guard) | `[NightSpawnGuard] Enabled` | Holds back the spawns that come with boss progress around players who have not got that far themselves. |
 | [Guardian stones](https://github.com/MistrCech/valheim-serverside/blob/main/docs/FEATURES.md#guardian-stones) | `[GuardianStones] Enabled` | A boss's power only for players who have beaten that boss themselves. |

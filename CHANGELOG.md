@@ -6,6 +6,11 @@
   outside the game that relays the chat: the time, the player's name (the connection's own) and account id, `say`, `shout` or
   `whisper` (only with `[ChatLog] Whispers = true`), and the text (trimmed, at most 500 characters). The copies a game sends to each
   recipient count once. A reader only; nothing is dropped. See `docs/CHATLOG.md`.
+- `[CharacterGuard] ForbiddenNames` (empty by default), with `ForbiddenNameAction` (`Kick`, `Log` or `Ignore`; default `Kick`),
+  `ForbiddenNamesExempt` (character ids or account ids let in whatever their name) and `ForbiddenNameMessage`: a character whose
+  name contains one of the words is turned away at the join, before the guard's other checks (it is not added to the known list).
+  Name and word are compared after accents, capitals, spaces, punctuation and repeated letters are dropped and look-alikes
+  (`0`/`o`, `1`/`l`/`i`, `4`/`a`, `c`/`k`, Cyrillic letters, ...) are made one letter. A name check and nothing more.
 
 ## [1.38.1] - 2026-12-11
 

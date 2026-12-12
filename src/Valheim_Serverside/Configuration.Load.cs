@@ -98,6 +98,15 @@ namespace PluginConfiguration
 			characterGuardChangedMessage = config.Bind<string>("CharacterGuard", "ChangedAwayMessage",
 				"This character was played on another world since it left here. Please ask an admin.",
 				"Shown in the middle of the screen before a changed character is kicked (ChangedAway = Kick).");
+			characterGuardForbiddenNames = config.Bind<string>("CharacterGuard", "ForbiddenNames", "",
+				"Words separated by commas. A character whose name contains one of them is not let in (ForbiddenNameAction), for example the name of this server. The name and each word are compared after the same clean-up: accents, capitals, spaces, punctuation and repeated letters are ignored and look-alikes count as one letter (0 and o, 1 l | ! and i, 3 and e, 4 @ and a, 5 $ and s, 7 and t, c and k and q, v and u, z and s, and Cyrillic letters that look like Latin ones), so Blue-Forge-UlV, BLU3F0RG3 and BLUUEFORGE.gg all contain blueforge. A word of fewer than 3 characters after the clean-up is ignored. Only the name is checked. Empty: no name check. Works only with [CharacterGuard] Enabled.");
+			characterGuardForbiddenNameAction = config.Bind("CharacterGuard", "ForbiddenNameAction", Valheim_Serverside.Features.CharacterGuard.Action.Kick,
+				"What happens to a character whose name contains a forbidden word: Kick (after ForbiddenNameMessage on their screen), Log (a line in the guard log and a warning) or Ignore.");
+			characterGuardForbiddenNamesExempt = config.Bind<string>("CharacterGuard", "ForbiddenNamesExempt", "",
+				"Characters let in whatever their name, separated by commas: each entry is a character id (the number in the first column of <world>.characters.txt) or an account id (as the guard log writes it, e.g. steam_7656...). Admins are exempt too while ExemptAdmins is on.");
+			characterGuardForbiddenNameMessage = config.Bind<string>("CharacterGuard", "ForbiddenNameMessage",
+				"This name is not allowed on this server. Please join with a character that has another name.",
+				"Shown in the middle of the screen before a character with a forbidden name is kicked.");
 
 			itemLedgerMode = config.Bind("ItemLedger", "Mode", Valheim_Serverside.Features.ItemLedger.Mode.Off,
 				"Off, LogOnly or On. Keep an account per character of the items that lock progress (Items): what it got on this server -- picked up, taken out of containers -- and what it put back into the world -- dropped, put into containers, on stands, into smelters, kilns, cooking stations and fermenters, offered at boss altars, built with, died carrying -- and what it wears. More than it ever got here, and could have crafted from it, came from another world: that is written to <world>.guard.log next to the world save. With On it is also taken away (a dropped stack is cut down, a container or stand loses it once nobody uses it, a smelter drops it from its queue, a boss altar refuses to summon) and the player is told; what was built with or is worn is only logged. Only characters whose account is exact are acted on: a new, fresh character from the start, any other after its first death here, when the tombstone shows its whole bag.");

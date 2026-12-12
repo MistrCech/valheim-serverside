@@ -123,6 +123,15 @@ namespace Valheim_Serverside.Features
 			{
 				return;
 			}
+			// A name this server does not allow: before anything about what the character wears or knows.
+			if (!session.nameChecked)
+			{
+				session.nameChecked = true;
+				if (NameTurnsAway(peer, session, id))
+				{
+					return;
+				}
+			}
 			// The client fills in what the character wears right after it spawns; give it a moment.
 			if (session.zdoSince < 0f)
 			{

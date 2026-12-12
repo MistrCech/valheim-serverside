@@ -160,7 +160,7 @@ namespace Valheim_Serverside.Features
 			}
 			s_footprint = ids;
 			ServersidePlugin.logger.LogInfo($"Character guard: on. {s_records.Count} character(s) in {Path.GetFileName(s_path)}, {ids.Count} with builds, beds or tombstones in this world. "
-				+ $"New characters: {Configuration.characterGuardNewCharacters.Value}, action {Configuration.characterGuardNewCharacterAction.Value}; changed while away: {Configuration.characterGuardChangedAway.Value}.");
+				+ $"New characters: {Configuration.characterGuardNewCharacters.Value}, action {Configuration.characterGuardNewCharacterAction.Value}; changed while away: {Configuration.characterGuardChangedAway.Value}." + ForbiddenNamesStartLine());
 		}
 	}
 }

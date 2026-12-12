@@ -44,6 +44,10 @@ Every setting of Sarkastic.gg Dedicated Simulation. What the features do is in [
 | `[CharacterGuard] ExemptAdmins` | true | Admins are never checked. |
 | `[CharacterGuard] FreshEvent` | `army_eikthyr` | The raid a fresh character is still ready for. The game stops that once a character knows the antler, the bronze or iron pickaxe, hard antler or Eikthyr's trophy. |
 | `[CharacterGuard] NewCharacterMessage` / `ChangedAwayMessage` | (English text) | Shown in the middle of the player's screen before the kick. |
+| `[CharacterGuard] ForbiddenNames` | (empty) | Words separated by commas, for example the name of your server. A character whose name contains one of them is not let in. Name and word are cleaned the same way first (accents, capitals, spaces, punctuation and repeated letters ignored; look-alikes such as `0`/`o`, `1`/`l`/`i`, `4`/`a`, `c`/`k`, Cyrillic `а`/`a` count as one letter); a word under 3 characters after that is ignored. Only the name is checked (see [Character guard](FEATURES.md#character-guard)). |
+| `[CharacterGuard] ForbiddenNameAction` | Kick | `Kick` (after `ForbiddenNameMessage` on their screen), `Log` or `Ignore`. |
+| `[CharacterGuard] ForbiddenNamesExempt` | (empty) | Characters let in whatever their name, separated by commas: a character id (first column of `<world>.characters.txt`) or an account id (as the guard log writes it). |
+| `[CharacterGuard] ForbiddenNameMessage` | (English text) | Shown in the middle of the player's screen before the kick: "This name is not allowed on this server. Please join with a character that has another name." |
 | `[CharacterGuard] Welcome` | false | Greet a character the first time it joins this world. |
 | `[CharacterGuard] WelcomeTitle` / `WelcomeLines` | `Welcome` / empty | The greeting in the middle of the screen, then the lines (separated by `\|`, for example the rules of the server) in the top left corner. |
 | `[ItemLedger] Mode` | Off | `Off`, `LogOnly` or `On`: keep item accounts per character (see [Item ledger](FEATURES.md#item-ledger)); `On` also takes away items that came from another world. |
