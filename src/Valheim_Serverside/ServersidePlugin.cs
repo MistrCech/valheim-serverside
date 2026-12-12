@@ -91,6 +91,7 @@ namespace Valheim_Serverside
 			availableFeatures.AddFeature(new Features.Decay());
 			availableFeatures.AddFeature(new Features.AntiCheat());
 			availableFeatures.AddFeature(new Features.DeathLog());
+			availableFeatures.AddFeature(new Features.ChatLog());
 			availableFeatures.AddFeature(new Features.ActivityLog());
 			availableFeatures.AddFeature(new Features.RpcCensus());
 			availableFeatures.AddFeature(new Features.WebMap());
@@ -107,6 +108,10 @@ namespace Valheim_Serverside
 
 			VanillaDrift.Check(Logger);
 			installed = true;
+			if (Configuration.chatLogEnabled.Value)
+			{
+				Features.ChatLog.Announce();
+			}
 			Logger.LogInfo($"{PluginName} installed");
 		}
 

@@ -85,10 +85,9 @@ namespace Valheim_Serverside.Features
 
 		// ---- people -------------------------------------------------------------------------------------------------------
 
-		// The account id as the guard log writes it (AntiCheat.Who: <name> (<id>, character <n>)).
 		private static string AccountOf(ZNetPeer peer)
 		{
-			return peer != null && peer.m_socket != null ? peer.m_socket.GetHostName() : "?";
+			return LogFormat.Account(peer);
 		}
 
 		// The peer's own character: the id carries the session of the game that plays it (what another game made says nothing about this one).

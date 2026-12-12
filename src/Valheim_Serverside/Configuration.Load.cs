@@ -421,6 +421,11 @@ namespace PluginConfiguration
 			deathLogEnabled = config.Bind<bool>("DeathLog", "Enabled", false,
 				"Write every player's death to <world>.deaths.log next to the world save, one JSON object per line, with the cause the server can tell: another player's or a creature's hit, a hit of the server's own objects (a falling tree, a ballista, ...), a fall, drowning, the edge of the world, burning or poison after a creature's hit, cold, lava. The player's game does not send the cause, so this is the server's reading of it. Needs a restart to switch on. See docs/DEATHLOG.md.");
 
+			chatLogEnabled = config.Bind<bool>("ChatLog", "Enabled", false,
+				"Write every chat message (say and shout) to <world>.chat.log next to the world save, one JSON object per line: the time, the player's name and account, the kind and the text (trimmed, at most 500 characters). For a program outside the game that relays the chat (a Discord bot, for example). Only what reaches the server: a player who is alone may send nothing through it. A reader of the text must treat it as untrusted. Needs a restart to switch on. See docs/CHATLOG.md.");
+			chatLogWhispers = config.Bind<bool>("ChatLog", "Whispers", false,
+				"Write whispers too. Off: a whisper is not written. Only matters with [ChatLog] Enabled.");
+
 			activityLogEnabled = config.Bind<bool>("ActivityLog", "Enabled", false,
 				"Write what players do to one file per day (UTC) in the folder <world>.activity next to the world save, one JSON object per line: sessions, positions, health and stamina, equipment, hits sent through the server, damage taken, the health creatures lose in each player's game, kills, building, pickups, and every line of the guard log. For studying how players play (for example to tune the anti-cheat). Only the server's view: what a player's game does without telling the server is not in it. Needs a restart to switch on. See docs/ACTIVITYLOG.md.");
 			activityLogDays = config.Bind<int>("ActivityLog", "Days", 7,

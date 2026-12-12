@@ -57,6 +57,7 @@ Off until you switch them on. A server that changes no setting gets only the lis
 | [Fire control](https://github.com/MistrCech/valheim-serverside/blob/main/docs/FIRECONTROL.md) | `[FireControl] Enabled` | Limits how far fire spreads from its source. |
 | [Dvergr trade](https://github.com/MistrCech/valheim-serverside/blob/main/docs/DVERGRTRADE.md) | `[DvergrTrade] Enabled` | A chest and a sign at each dvergr ward: goods for what a player puts in, or the camp's ward switched off for some hours. |
 | [Death log](https://github.com/MistrCech/valheim-serverside/blob/main/docs/DEATHLOG.md) | `[DeathLog] Enabled` | One JSON line per player death, with its cause, for a bot to post. |
+| [Chat log](https://github.com/MistrCech/valheim-serverside/blob/main/docs/CHATLOG.md) | `[ChatLog] Enabled` | One JSON line per chat message (say, shout, whisper if asked), for a bot to relay. |
 | [Activity log](https://github.com/MistrCech/valheim-serverside/blob/main/docs/ACTIVITYLOG.md) | `[ActivityLog] Enabled` | One JSON line per thing a player does, as far as the server sees it; one file per day. |
 | [RPC census](https://github.com/MistrCech/valheim-serverside/blob/main/docs/FEATURES.md#rpc-census) | `[RpcCensus] Enabled` | Notes which mods' calls players' games send. Nothing is blocked. |
 | [Web map](https://github.com/MistrCech/valheim-serverside/blob/main/docs/WEBMAP.md) | `[WebMap] Enabled` | Writes the files of a map feed, which you serve and draw yourself. Nothing is sent anywhere. |

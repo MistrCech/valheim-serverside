@@ -165,6 +165,8 @@
     <Compile Include="Features\AntiCheat.Hits.cs" />
     <Compile Include="Features\AntiCheat.Skills.cs" />
     <Compile Include="Features\AntiCheat.StoredWorld.cs" />
+    <Compile Include="Features\LogFormat.cs" />
+    <Compile Include="Features\ChatLog.cs" />
     <Compile Include="Features\DeathLog.cs" />
     <Compile Include="Features\DeathLog.Seen.cs" />
     <Compile Include="Features\DeathLog.Death.cs" />

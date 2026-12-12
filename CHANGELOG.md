@@ -1,3 +1,12 @@
+## [Unreleased]
+
+### Added
+
+- `[ChatLog] Enabled` (off by default): one JSON line per chat message in `<world>.chat.log` next to the world save, for a program
+  outside the game that relays the chat: the time, the player's name (the connection's own) and account id, `say`, `shout` or
+  `whisper` (only with `[ChatLog] Whispers = true`), and the text (trimmed, at most 500 characters). The copies a game sends to each
+  recipient count once. A reader only; nothing is dropped. See `docs/CHATLOG.md`.
+
 ## [1.38.1] - 2026-12-11
 
 ### Fixed

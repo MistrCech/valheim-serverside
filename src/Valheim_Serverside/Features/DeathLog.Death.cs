@@ -184,25 +184,25 @@ namespace Valheim_Serverside.Features
 			StringBuilder list = new StringBuilder("[");
 			for (int i = 0; i < recent.Count; i++)
 			{
-				list.Append(i > 0 ? "," : "").Append(Json(recent[i]));
+				list.Append(i > 0 ? "," : "").Append(LogFormat.Json(recent[i]));
 			}
 			list.Append(']');
 			return new[]
 			{
-				"{\"time\":" + Json(DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", c)),
-				"\"player\":" + Json(peer.m_playerName),
-				"\"id\":" + Json(AccountOf(peer)),
-				"\"cause\":" + Json(cause),
-				"\"by\":" + Json(by),
-				"\"byId\":" + Json(byId),
-				"\"name\":" + Json(token),
+				"{\"time\":" + LogFormat.Json(DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", c)),
+				"\"player\":" + LogFormat.Json(peer.m_playerName),
+				"\"id\":" + LogFormat.Json(AccountOf(peer)),
+				"\"cause\":" + LogFormat.Json(cause),
+				"\"by\":" + LogFormat.Json(by),
+				"\"byId\":" + LogFormat.Json(byId),
+				"\"name\":" + LogFormat.Json(token),
 				"\"level\":" + (level.HasValue ? level.Value.ToString(c) : "null"),
 				"\"boss\":" + (boss.HasValue ? (boss.Value ? "true" : "false") : "null"),
-				"\"hit\":" + Json(hitName),
-				"\"effect\":" + Json(effect),
+				"\"hit\":" + LogFormat.Json(hitName),
+				"\"effect\":" + LogFormat.Json(effect),
 				"\"fell\":" + drop.ToString("0.0", c),
 				"\"water\":" + (water ? "true" : "false"),
-				"\"biome\":" + Json(biome.ToString()),
+				"\"biome\":" + LogFormat.Json(biome.ToString()),
 				"\"health\":" + Number(before.health),
 				"\"stamina\":" + Number(before.stamina),
 				"\"recent\":" + list,
@@ -213,45 +213,6 @@ namespace Valheim_Serverside.Features
 		private static string Number(float value)
 		{
 			return value < 0f ? "null" : value.ToString("0.0", CultureInfo.InvariantCulture);
-		}
-
-		// A JSON string (or null): quotes, backslashes and control characters escaped, so a name cannot break the line; a lone surrogate is written as an escape.
-		private static string Json(string text)
-		{
-			if (text == null)
-			{
-				return "null";
-			}
-			StringBuilder b = new StringBuilder(text.Length + 2);
-			b.Append('"');
-			for (int i = 0; i < text.Length; i++)
-			{
-				char ch = text[i];
-				switch (ch)
-				{
-					case '"': b.Append("\\\""); break;
-					case '\\': b.Append("\\\\"); break;
-					case '\n': b.Append("\\n"); break;
-					case '\r': b.Append("\\r"); break;
-					case '\t': b.Append("\\t"); break;
-					default:
-						bool pair = char.IsHighSurrogate(ch) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]);
-						if (pair)
-						{
-							b.Append(ch).Append(text[++i]);
-						}
-						else if (ch < 0x20 || ch == 0x7f || ch == '\u2028' || ch == '\u2029' || char.IsSurrogate(ch) || char.IsControl(ch))
-						{
-							b.Append("\\u").Append(((int)ch).ToString("x4"));
-						}
-						else
-						{
-							b.Append(ch);
-						}
-						break;
-				}
-			}
-			return b.Append('"').ToString();
 		}
 
 		// <world>.deaths.log next to the world save, as GuardLog finds its file; UTF-8, LF.
