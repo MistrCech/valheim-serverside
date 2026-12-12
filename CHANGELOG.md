@@ -12,6 +12,11 @@
   Name and word are compared after accents, capitals, spaces, punctuation and repeated letters are dropped and look-alikes
   (`0`/`o`, `1`/`l`/`i`, `4`/`a`, `c`/`k`, Cyrillic letters, ...) are made one letter. A name check and nothing more.
 
+### Fixed
+
+- No more `Anti-cheat: System.IO.EndOfStreamException` warning in the log after the ward guard refused an RPC: the anti-cheat's
+  reader went on to read a package the guard had already dropped (nothing was let through or dropped because of it).
+
 ## [1.38.1] - 2026-12-11
 
 ### Fixed

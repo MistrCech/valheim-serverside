@@ -246,8 +246,13 @@ namespace Valheim_Serverside.Features
 		[HarmonyPatch(typeof(ZRoutedRpc), "RPC_RoutedRPC")]
 		public static class ZRoutedRpc_RPC_RoutedRPC_Patch
 		{
-			static bool Prefix(ZRpc rpc, ZPackage pkg)
+			static bool Prefix(ZRpc rpc, ZPackage pkg, bool __runOriginal)
 			{
+				// an RPC another prefix already dropped reaches nobody, and that prefix may have left the package read to its end
+				if (!__runOriginal)
+				{
+					return true;
+				}
 				if (pkg == null || !Configuration.antiCheatEnabled.Value || !(CombatOn() || ModeOf(Rule.Items) != Mode.Off) || ZNet.instance == null || !ZNet.instance.IsServer())
 				{
 					return true;
