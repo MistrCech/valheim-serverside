@@ -55,6 +55,10 @@
       <HintPath>$(VALHEIM_DEDI_INSTALL)\valheim_server_Data\Managed\assembly_valheim.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Splatform">
+      <HintPath>$(VALHEIM_DEDI_INSTALL)\valheim_server_Data\Managed\Splatform.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="UnityEngine">
       <HintPath>$(VALHEIM_DEDI_INSTALL)\valheim_server_Data\Managed\UnityEngine.dll</HintPath>
       <Private>False</Private>
@@ -167,6 +171,7 @@
     <Compile Include="Features\AntiCheat.Skills.cs" />
     <Compile Include="Features\AntiCheat.StoredWorld.cs" />
     <Compile Include="Features\LogFormat.cs" />
+    <Compile Include="Features\ChatIn.cs" />
     <Compile Include="Features\ChatLog.cs" />
     <Compile Include="Features\DeathLog.cs" />
     <Compile Include="Features\DeathLog.Seen.cs" />

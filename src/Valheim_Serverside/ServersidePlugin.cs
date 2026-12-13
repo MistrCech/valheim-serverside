@@ -23,7 +23,7 @@ namespace Valheim_Serverside
 		// detect it by GUID still do and the two cannot be loaded side by side.
 		public const string PluginGUID = "MVP.Valheim_Serverside_Simulations";
 		public const string PluginName = "Sarkastic.gg Dedicated Simulation";
-		public const string PluginVersion = "1.39.0";
+		public const string PluginVersion = "1.40.0";
 
 		private static ServersidePlugin context;
 		public static ServersidePlugin instance => context;
@@ -112,6 +112,10 @@ namespace Valheim_Serverside
 			{
 				Features.ChatLog.Announce();
 			}
+			if (Configuration.chatInEnabled.Value)
+			{
+				Features.ChatIn.Announce();
+			}
 			Logger.LogInfo($"{PluginName} installed");
 		}
 
@@ -139,6 +143,7 @@ namespace Valheim_Serverside
 				Safely(Features.DvergrTrade.Tick, "Dvergr trade");
 				Safely(Features.AntiCheat.Tick, "Anti-cheat");
 				Safely(Features.DeathLog.Tick, "Death log");
+				Safely(Features.ChatIn.Tick, "Chat in");
 				Safely(Features.ActivityLog.Tick, "Activity log");
 				Safely(Features.WebMap.Tick, "Web map");
 				Safely(PlayerMessages.Tick, "Player messages");

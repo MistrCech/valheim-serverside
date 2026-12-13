@@ -435,6 +435,9 @@ namespace PluginConfiguration
 			chatLogWhispers = config.Bind<bool>("ChatLog", "Whispers", false,
 				"Write whispers too. Off: a whisper is not written. Only matters with [ChatLog] Enabled.");
 
+			chatInEnabled = config.Bind<bool>("ChatIn", "Enabled", false,
+				"Show chat from outside the game: every line a program appends to <world>.chat.in next to the world save, one JSON object per line ({\"name\":\"...\",\"text\":\"...\"}), is shown to every player as a shout of that name, in the chat window like any player's shout. For a program that relays chat into the game (from Discord or another game, for example). The name is cut to 40 characters and the text to 256; at most 5 lines a second. Whoever can write the file can speak under any name. Needs a restart to switch on. See docs/CHATLOG.md.");
+
 			activityLogEnabled = config.Bind<bool>("ActivityLog", "Enabled", false,
 				"Write what players do to one file per day (UTC) in the folder <world>.activity next to the world save, one JSON object per line: sessions, positions, health and stamina, equipment, hits sent through the server, damage taken, the health creatures lose in each player's game, kills, building, pickups, and every line of the guard log. For studying how players play (for example to tune the anti-cheat). Only the server's view: what a player's game does without telling the server is not in it. Needs a restart to switch on. See docs/ACTIVITYLOG.md.");
 			activityLogDays = config.Bind<int>("ActivityLog", "Days", 7,

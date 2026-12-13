@@ -204,6 +204,7 @@ namespace PluginConfiguration
 
 		public static ConfigEntry<bool> chatLogEnabled;
 		public static ConfigEntry<bool> chatLogWhispers;
+		public static ConfigEntry<bool> chatInEnabled;
 
 		public static ConfigEntry<bool> activityLogEnabled;
 		public static ConfigEntry<int> activityLogDays;

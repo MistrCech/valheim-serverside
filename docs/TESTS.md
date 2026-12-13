@@ -480,7 +480,7 @@ In run B the first hit on the `MineRock_Copper`, the one that handed it over, wa
 The fix keeps the handler's name (run on the server by reflection) and the RPC name (sent to the owner) apart. In run C the health went
 20, 18, 16, 14 and every hit counted. No exception on the server in any run; the guard log had no line about the bot's hits.
 
-## Chat log and forbidden character names (unreleased)
+## Chat log and forbidden character names (1.39.0)
 
 **Chat log.** `[ChatLog] Enabled` on a copy of the live world (game 1.0.32) with four simulated players (A to D), whose chat is what a client sends: the routed RPC
 `Say` to the player's own character, the routed RPC `ChatMessage` with no target object. Three runs (`chatrun.sh <label> on|off|whispers`), 13 checks each, 0 failed:
@@ -496,3 +496,26 @@ configured, Cyrillic look-alikes and accents), then the joins. With `Kick`: A's 
 peers, is not in the list of known characters (nor in `<world>.characters.txt`), and B is let in; with A's character id or account id in `ForbiddenNamesExempt` A is let
 in with no line; with `Log` the line ends `: logged` and A is let in; with the list empty nobody is stopped. 20, 18, 18, 19 and 17 checks, 0 failed. What was not
 tested: an admin (`ExemptAdmins`), a real client, the names of real players.
+
+## Chat in (1.40.0)
+
+`[ChatIn] Enabled` on a copy of the live world (game 1.0.32) with four simulated players (A to D); `[ChatLog] Enabled` is on too. Each simulated player's connection
+notes every `ChatMessage` it is sent together with the player list it was sent last, which is what a client's chat window goes by (the name of a line is the name of
+the list entry whose user id the message carries). Lines are appended to `<world>.chat.in` as a relay would write them (`chatinrun.sh <label> on|off`). With the
+feature on, 13 checks, 0 failed:
+
+- the line the file held before the server started: nobody is sent anything;
+- one line: each of the four is sent, on its own connection and in this order, a player list of five (the four players and one entry with the line's name, a user id
+  `Chat_<number>` and no character) and one shout (type 2) with that name and user id, from a point far outside the world; 2.8 s later the list is the four players again;
+- a name with a `<color>` tag, a direction override and a line break, a text with a tag, a tab, a bell and blanks around: `<` and `>` are gone, the rest is one blank each;
+- a name of 100 characters (40 sent) and a text of 557 with an emoji across the cut (255 sent, the pair is not split);
+- eight lines that are no chat line (not JSON, a key missing, a number for a name, an array, text after the object, an empty name, a name of only `<` and `>`, an
+  object for a text): nothing sent, one warning each for the six that do not parse, with no content in the log; a line with other keys and JSON escapes: sent, decoded;
+- a line with no line feed yet: nothing; when its end arrives: the whole line once;
+- twelve lines appended at once: all twelve in order, at most five within half a second, 2.0 s from first to last;
+- the file replaced by a shorter one, and the file deleted and made again two seconds later: the new line once each time;
+- the chat log has no line of any of it; a player's own shout is still sent to the others as the game sends it and is the chat log's one line.
+
+With the feature off (`off`): a line is appended, nobody is sent anything. The chat log test of 1.39.0 was run again on this build (13 checks, 0 failed).
+What was not tested: a real client. How the line looks in the chat window, the text at the edge of the screen and the map without a pin are read from the
+game's code (1.0.32), not seen in a game.

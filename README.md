@@ -1,6 +1,6 @@
 # Sarkastic.gg Dedicated Simulation
 
-![version: 1.39.0](https://img.shields.io/badge/version-1.39.0-3b6e8f?style=flat-square)  ![players: vanilla clients](https://img.shields.io/badge/players-vanilla%20clients-4f7a4a?style=flat-square)  ![Valheim: 1.0.32](https://img.shields.io/badge/Valheim-1.0.32-7a5c2e?style=flat-square)  ![BepInEx: 5.4.2351](https://img.shields.io/badge/BepInEx-5.4.2351-5b5f66?style=flat-square)  ![license: MIT (own code)](https://img.shields.io/badge/license-MIT%20%28own%20code%29-5b5f66?style=flat-square)
+![version: 1.40.0](https://img.shields.io/badge/version-1.40.0-3b6e8f?style=flat-square)  ![players: vanilla clients](https://img.shields.io/badge/players-vanilla%20clients-4f7a4a?style=flat-square)  ![Valheim: 1.0.32](https://img.shields.io/badge/Valheim-1.0.32-7a5c2e?style=flat-square)  ![BepInEx: 5.4.2351](https://img.shields.io/badge/BepInEx-5.4.2351-5b5f66?style=flat-square)  ![license: MIT (own code)](https://img.shields.io/badge/license-MIT%20%28own%20code%29-5b5f66?style=flat-square)
 
 [Source code](https://github.com/MistrCech/valheim-serverside)  ·  [Report a bug](https://github.com/MistrCech/valheim-serverside/issues/new)  ·  [Changelog](https://github.com/MistrCech/valheim-serverside/blob/main/CHANGELOG.md)  ·  [Every feature in full](https://github.com/MistrCech/valheim-serverside/blob/main/docs/FEATURES.md)  ·  [Every setting](https://github.com/MistrCech/valheim-serverside/blob/main/docs/CONFIGURATION.md)  ·  [Resource Regrowth](https://thunderstore.io/c/valheim/p/Sarkastic_gg/Resource_Regrowth/)
 
@@ -58,6 +58,7 @@ Off until you switch them on. A server that changes no setting gets only the lis
 | [Dvergr trade](https://github.com/MistrCech/valheim-serverside/blob/main/docs/DVERGRTRADE.md) | `[DvergrTrade] Enabled` | A chest and a sign at each dvergr ward: goods for what a player puts in, or the camp's ward switched off for some hours. |
 | [Death log](https://github.com/MistrCech/valheim-serverside/blob/main/docs/DEATHLOG.md) | `[DeathLog] Enabled` | One JSON line per player death, with its cause, for a bot to post. |
 | [Chat log](https://github.com/MistrCech/valheim-serverside/blob/main/docs/CHATLOG.md) | `[ChatLog] Enabled` | One JSON line per chat message (say, shout, whisper if asked), for a bot to relay. |
+| [Chat in](https://github.com/MistrCech/valheim-serverside/blob/main/docs/CHATLOG.md#chat-in-lines-from-outside-shown-as-chat) | `[ChatIn] Enabled` | Lines a program appends to a file are shown to all players as chat, under the name each line gives. |
 | [Activity log](https://github.com/MistrCech/valheim-serverside/blob/main/docs/ACTIVITYLOG.md) | `[ActivityLog] Enabled` | One JSON line per thing a player does, as far as the server sees it; one file per day. |
 | [RPC census](https://github.com/MistrCech/valheim-serverside/blob/main/docs/FEATURES.md#rpc-census) | `[RpcCensus] Enabled` | Notes which mods' calls players' games send. Nothing is blocked. |
 | [Web map](https://github.com/MistrCech/valheim-serverside/blob/main/docs/WEBMAP.md) | `[WebMap] Enabled` | Writes the files of a map feed, which you serve and draw yourself. Nothing is sent anywhere. |

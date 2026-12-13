@@ -29,3 +29,32 @@ The game sends a chat message from the player's own game: *say* and *whisper* as
 ## A reader must treat the text as untrusted
 
 `text` and `player` are what a player typed and what a player named their character: they may hold anything, including `@everyone`, links, mark-up of the game (`<color=red>`), or text made to look like another line or another person. The JSON is escaped, so a name or text cannot break out of its line; what the reader does with the words is its own business (a Discord bot should switch mentions off and escape its own mark-up).
+
+# Chat in: lines from outside shown as chat
+
+`[ChatIn] Enabled = true` (off by default; needs a restart) is the other direction: the server reads `<world>.chat.in`, in the same folder, and shows every line a program appends to it to all players as a shout of the name the line gives. It is how a bot brings chat from Discord or from another game into the game. The two keys are independent; a line shown this way is not written to `<world>.chat.log`, so a relay that reads one file and writes the other cannot loop through the server. With the key off nothing runs; there is no patch either way. One line at start: `Chat in: on, ...`.
+
+## The line
+
+```json
+{"name":"Ann [Discord]","text":"hello from outside"}
+```
+
+UTF-8, one JSON object per line, ended by a line feed; append to the file, do not rewrite it. `name` and `text` are both needed and both strings; other keys are passed over. The server looks at the file once a second and reads what was added since. What the file already held when the server started is skipped (it was meant for an earlier run), a file that got shorter is read from its start, a line with no line feed yet waits for it. A line that is not such an object is skipped with a warning in the BepInEx log (never with its text). The file only grows; trim it yourself while the server is down, or empty it at any time.
+
+| | |
+|---|---|
+| `name` | shown as the speaker: at most 40 characters. Put where the message comes from into it (`Ann [Discord]`), so nobody takes it for a player |
+| `text` | at most 256 characters, one line |
+| both | `<` and `>` are dropped (the game would read them as mark-up); control characters, line breaks and direction overrides become a blank; a line with nothing left is not shown |
+| rate | at most 5 lines a second; up to 100 wait their turn, beyond that the oldest are dropped (with a warning) |
+
+## What players see
+
+A shout, as from a player who is far away: the line in the chat window (`Ann [Discord]: HELLO FROM OUTSIDE`; the game writes every shout in capitals and yellow), and for a few seconds the same text at the edge of the screen. No pin on the map: the shout comes from a point far outside the world. Vanilla clients, nothing to install.
+
+How it is done, for whoever wonders about the player list: since 1.0 the game takes the name of a chat line from its own player list, by the user id the message carries, and shows no line for a user id it does not know. So each line is sent as a pair: a player list with the real players and one more entry (the name, a user id no account has, no character, no position), and right after it the shout. The game's next player list, two seconds later at most, is the real one again. For those two seconds a player who opens the list of players may see the extra name. The server's own list and the world's player history never hold it.
+
+## Who may write the file
+
+Whoever can write `<world>.chat.in` can speak in the game under any name, including a player's. Keep the folder as private as the world save itself, and let the program that writes it put its own label into every name. Like the chat log's reader, the writer deals in other people's words: it should cut what it does not want in the game before it writes the line (the server only makes the line safe to show; it does not judge what it says).
