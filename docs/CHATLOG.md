@@ -23,7 +23,7 @@
 The game sends a chat message from the player's own game: *say* and *whisper* as the routed RPC `Say` to the sender's own character, *shout* as the routed RPC `ChatMessage` with no target object; `ChatMessage` with type 3 and no text is a map ping and is not chat. The server reads these as they pass through it. The sender is the connection the message came on, never the sender id inside the message; a `Say` that is not aimed at the connection's own character is ignored, and so are texts that are empty or blanks and types other than the three above.
 
 - **Copies.** Where the game has a relations provider, the sender's game sends one copy to each recipient instead of one to everybody, so the same message passes through the server several times. The same text of the same player and the same type within 2 seconds counts once. (Someone who really types the same line twice within two seconds gets one line.)
-- **What the server cannot see.** A message the sender's game does not send through the server: a player who is alone on a platform with a relations provider may send it to nobody, and then there is no copy to read. Nothing here knows who received a message. A modified game can send any text under its own account, or none.
+- **What the server cannot see.** A message the sender's game does not send through the server: a shout is sent to each other player of the sender's player list, one message each, so a player who is alone on the server sends it to nobody and there is no copy to read (seen with a Steam client, game 1.0.32). Nothing here knows who received a message. A modified game can send any text under its own account, or none.
 - **Growth.** The file only grows; rotate or trim it yourself (the server appends to the name each time, so moving it away is safe).
 
 ## A reader must treat the text as untrusted
@@ -32,7 +32,7 @@ The game sends a chat message from the player's own game: *say* and *whisper* as
 
 # Chat in: lines from outside shown as chat
 
-`[ChatIn] Enabled = true` (off by default; needs a restart) is the other direction: the server reads `<world>.chat.in`, in the same folder, and shows every line a program appends to it to all players as a shout of the name the line gives. It is how a bot brings chat from Discord or from another game into the game. The two keys are independent; a line shown this way is not written to `<world>.chat.log`, so a relay that reads one file and writes the other cannot loop through the server. With the key off nothing runs; there is no patch either way. One line at start: `Chat in: on, ...`.
+`[ChatIn] Enabled = true` (off by default; needs a restart) is the other direction: the server reads `<world>.chat.in`, in the same folder, and shows every line a program appends to it to all players as chat of the name the line gives. It is how a bot brings chat from Discord or from another game into the game. The two keys are independent; a line shown this way is not written to `<world>.chat.log`, so a relay that reads one file and writes the other cannot loop through the server. With the key off nothing runs; there is no patch either way. One line at start: `Chat in: on, ...`.
 
 ## The line
 
@@ -51,9 +51,9 @@ UTF-8, one JSON object per line, ended by a line feed; append to the file, do no
 
 ## What players see
 
-A shout, as from a player who is far away: the line in the chat window (`Ann [Discord]: HELLO FROM OUTSIDE`; the game writes every shout in capitals and yellow), and for a few seconds the same text at the edge of the screen. No pin on the map: the shout comes from a point far outside the world. Vanilla clients, nothing to install.
+A line in the chat window like a player's: `Ann [Discord]: hello from outside`, white and as written, wherever the player is. For a few seconds the game also shows the text at the edge of the screen, as it does for somebody who speaks out of sight. With `[ChatIn] Shout = true` the line is a shout instead: `Ann [Discord]: HELLO FROM OUTSIDE`, which the game writes in yellow and in capitals. No pin on the map either way: only a shout can make one, and this one comes from a point far outside the world. Vanilla clients, nothing to install.
 
-How it is done, for whoever wonders about the player list: since 1.0 the game takes the name of a chat line from its own player list, by the user id the message carries, and shows no line for a user id it does not know. So each line is sent as a pair: a player list with the real players and one more entry (the name, a user id no account has, no character, no position), and right after it the shout. The game's next player list, two seconds later at most, is the real one again. For those two seconds a player who opens the list of players may see the extra name. The server's own list and the world's player history never hold it.
+How it is done, for whoever wonders about the player list: since 1.0 the game takes the name of a chat line from its own player list, by the user id the message carries, and shows no line for a user id it does not know. So each line is sent as a pair: a player list with the real players and one more entry (the name, a user id no account has, no character, no position), and right after it the message. The game's next player list, two seconds later at most, is the real one again. For those two seconds a player who opens the list of players may see the extra name. The server's own list and the world's player history never hold it.
 
 ## Who may write the file
 

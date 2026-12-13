@@ -3,8 +3,8 @@
 ### Added
 
 - `[ChatIn] Enabled` (off by default): chat from outside the game. Every line a program appends to `<world>.chat.in` next to the
-  world save, `{"name":"Ann [Discord]","text":"hello"}`, is shown to all players as a shout of that name: a line in the chat
-  window like any player's shout, no pin on the map. For a bot that brings chat from Discord or from another game into the game;
+  world save, `{"name":"Ann [Discord]","text":"hello"}`, is shown to all players as chat of that name: a line in the chat
+  window like a player's, wherever they are (a white line as written; with `[ChatIn] Shout = true` a shout), no pin on the map. For a bot that brings chat from Discord or from another game into the game;
   the other direction of `[ChatLog]`. Vanilla clients. At most 40 characters of name and 256 of text, `<` and `>` dropped, 5 lines
   a second. What the file held before the server started is not shown, and a line shown this way is not written to the chat log.
   Whoever can write the file can speak under any name. See `docs/CHATLOG.md`.

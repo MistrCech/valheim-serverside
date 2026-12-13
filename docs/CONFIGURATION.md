@@ -128,7 +128,8 @@ Every setting of Sarkastic.gg Dedicated Simulation. What the features do is in [
 | `[DeathLog] Enabled` | false | Write every player's death to `<world>.deaths.log` (see [Death log](FEATURES.md#death-log)). Needs a restart. |
 | `[ChatLog] Enabled` | false | Write every chat message (say and shout) to `<world>.chat.log` next to the world save, one JSON line each (see [Chat log](FEATURES.md#chat-log)). Needs a restart. |
 | `[ChatLog] Whispers` | false | Write whispers too. |
-| `[ChatIn] Enabled` | false | Show every line a program appends to `<world>.chat.in` (`{"name":"...","text":"..."}`) to all players as a shout of that name (see [Chat in](CHATLOG.md#chat-in-lines-from-outside-shown-as-chat)). Needs a restart. |
+| `[ChatIn] Enabled` | false | Show every line a program appends to `<world>.chat.in` (`{"name":"...","text":"..."}`) to all players as chat of that name (see [Chat in](CHATLOG.md#chat-in-lines-from-outside-shown-as-chat)). Needs a restart. |
+| `[ChatIn] Shout` | false | How those lines are shown: `false` as ordinary speech (a white line, the text as written), `true` as a shout (yellow, in capitals). Needs a restart. |
 | `[ActivityLog] Enabled` | false | Write players' activity to `<world>.activity`; needs a restart. Also `Days`, `PositionSeconds`, `MaxMegabytesPerDay`. |
 | `[RpcCensus] Enabled` | false | Note every RPC a player's game sends that the game does not have (see [RPC census](FEATURES.md#rpc-census)). Nothing is blocked or changed. Needs a restart. |
 | `[LocationIcons] Enabled` | false | Show a location's map icon (Haldor, Hildir, the Bog Witch, Hildir's dungeons, the Deep North boss room, the ancient upgrade station) only to players who have been near it themselves; remembered per character in `<world>.icons.txt`. The start temple's icon stays for everyone. |

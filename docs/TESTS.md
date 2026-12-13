@@ -501,12 +501,13 @@ tested: an admin (`ExemptAdmins`), a real client, the names of real players.
 
 `[ChatIn] Enabled` on a copy of the live world (game 1.0.32) with four simulated players (A to D); `[ChatLog] Enabled` is on too. Each simulated player's connection
 notes every `ChatMessage` it is sent together with the player list it was sent last, which is what a client's chat window goes by (the name of a line is the name of
-the list entry whose user id the message carries). Lines are appended to `<world>.chat.in` as a relay would write them (`chatinrun.sh <label> on|off`). With the
-feature on, 13 checks, 0 failed:
+the list entry whose user id the message carries). Lines are appended to `<world>.chat.in` as a relay would write them (`chatinrun.sh <label> on|shout|off`). With the
+feature on, 13 checks, 0 failed, once with messages of the type "normal" (`on`, the default) and once as shouts (`shout`, `[ChatIn] Shout = true`):
 
 - the line the file held before the server started: nobody is sent anything;
 - one line: each of the four is sent, on its own connection and in this order, a player list of five (the four players and one entry with the line's name, a user id
-  `Chat_<number>` and no character) and one shout (type 2) with that name and user id, from a point far outside the world; 2.8 s later the list is the four players again;
+  `Chat_<number>` and no character) and one message of the configured type with that name and user id, from a point far outside the world; 2.8 s later the list is the
+  four players again;
 - a name with a `<color>` tag, a direction override and a line break, a text with a tag, a tab, a bell and blanks around: `<` and `>` are gone, the rest is one blank each;
 - a name of 100 characters (40 sent) and a text of 557 with an emoji across the cut (255 sent, the pair is not split);
 - eight lines that are no chat line (not JSON, a key missing, a number for a name, an array, text after the object, an empty name, a name of only `<` and `>`, an
@@ -516,6 +517,16 @@ feature on, 13 checks, 0 failed:
 - the file replaced by a shorter one, and the file deleted and made again two seconds later: the new line once each time;
 - the chat log has no line of any of it; a player's own shout is still sent to the others as the game sends it and is the chat log's one line.
 
-With the feature off (`off`): a line is appended, nobody is sent anything. The chat log test of 1.39.0 was run again on this build (13 checks, 0 failed).
-What was not tested: a real client. How the line looks in the chat window, the text at the edge of the screen and the map without a pin are read from the
-game's code (1.0.32), not seen in a game.
+With the feature off (`off`): a line is appended, nobody is sent anything. The chat log test of 1.39.0 was run again on a 1.40.0 build (13 checks, 0 failed).
+
+**A real client** (game 1.0.32 on Steam, headless, alone on the local test server with the live configuration and `[ChatIn] Enabled`, the default type): the line the
+file held before the start never showed; five lines appended while it played each showed in the chat window as a player's line, the name in orange and the text
+white and as written (`Pepa [ARK]: Ahoj z ARKu, jak se vede?`), among them Czech letters with accents, an emoji, a text with a `<b>` tag (shown without `<` and
+`>`), two lines of one name and a line under the client's own character name; a second and a half after a line the client's player list held the one real player
+again; no error or warning in the client's log; the client's own shout after them showed as usual. What was not seen: the text at the edge of the screen and the
+map (the headless client draws nothing and its floating texts do not move or expire; that no pin can appear is read from the game's code: only shouts make
+pins), the shout type in a real client, and more than one real client at once.
+
+Seen on the side, about the chat log and not about this feature: the lone real client's own shout made no line in `<world>.chat.log`. On Steam the game sends a
+shout to each other player in its player list, one message each, and to nobody when there is no other player, so the server never sees the shout of a player who
+is alone.

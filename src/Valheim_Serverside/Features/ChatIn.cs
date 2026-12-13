@@ -9,21 +9,22 @@ using UnityEngine;
 namespace Valheim_Serverside.Features
 {
 	/*
-		Chat from outside the game: every line a program appends to <world>.chat.in is shown to everybody as a shout of the name the line gives;
+		Chat from outside the game: every line a program appends to <world>.chat.in is shown to everybody as chat of the name the line gives;
 		docs/CHATLOG.md has the rules. The other direction is ChatLog.
 
-		How a vanilla client shows a shout (decomp Chat.cs, Terminal.cs, ZNet.cs, game 1.0.32):
+		How a vanilla client shows such a message (decomp Chat.cs, Terminal.cs, ZNet.cs, game 1.0.32):
 		- the routed RPC "ChatMessage" (Vector3 position, int type, UserInfo user, string text) goes to Chat.OnNewChatMessage;
 		- the line in the chat window takes its name from the client's own player list, looked up by the user id of the message
 		  (Terminal.AddString -> ZNet.TryGetPlayerByPlatformUserID); a user id that is not in the list gives no line at all, only an error in the
 		  player's log. The name the message carries is used for the text over the screen and nothing else;
 		- the player list is whatever the server sent last (the RPC "PlayerList", every two seconds).
 		So each message is sent as a pair on the same connection: a player list that holds the real players and one more entry, with the name of
-		the line and a user id no account has, and right after it the shout with that user id. The game's next list, two seconds later at most,
+		the line and a user id no account has, and right after it the message with that user id. The game's next list, two seconds later at most,
 		drops the entry again; the server's own list and the world's player history never hold it.
 
-		The shout comes from a point far outside the world, so no player's map shows a shout pin for it; the client puts the floating text of a
-		shout that is out of sight at the edge of the screen, as it does for any distant player's.
+		The message is of the type "normal" (a white line, the text as written) or, with [ChatIn] Shout, a shout (yellow, in capitals). The client
+		shows either type when it arrives as this routed RPC, whatever the distance; only a shout can make a pin on the map, and this one comes
+		from a point far outside the world, so no map shows it. The floating text of a message that is out of sight goes to the edge of the screen.
 
 		A reader of a file and a sender only: no patch, nothing of the game is changed. Off, nothing of this runs.
 	*/
@@ -34,6 +35,7 @@ namespace Valheim_Serverside.Features
 		private const int MaxText = 256;
 		private const int PerSecond = 5;
 		private const int MaxWaiting = 100;
+		private const int Normal = 1;
 		private const int Shout = 2;
 
 		private static readonly int s_chat = "ChatMessage".GetStableHashCode();
@@ -47,7 +49,7 @@ namespace Valheim_Serverside.Features
 		// Called once when the plugin is installed.
 		public static void Announce()
 		{
-			ServersidePlugin.logger.LogInfo("Chat in: on, lines of <world>.chat.in are shown to everybody as shouts");
+			ServersidePlugin.logger.LogInfo("Chat in: on, lines of <world>.chat.in are shown to everybody as " + (Configuration.chatInShout.Value ? "shouts" : "chat"));
 		}
 
 		// Called from ServersidePlugin.Update while the mod is installed.
@@ -352,7 +354,7 @@ namespace Valheim_Serverside.Features
 			return false;
 		}
 
-		// To every player who is in: the list with the extra entry, then the shout that names it.
+		// To every player who is in: the list with the extra entry, then the message that names it.
 		private static void Show(string name, string text)
 		{
 			// a user id of a platform no account is on, the same for the same name
@@ -392,7 +394,7 @@ namespace Valheim_Serverside.Features
 				m_methodHash = s_chat,
 			};
 			data.m_parameters.Write(s_from);
-			data.m_parameters.Write(Shout);
+			data.m_parameters.Write(Configuration.chatInShout.Value ? Shout : Normal);
 			data.m_parameters.Write(name);
 			data.m_parameters.Write(user);
 			data.m_parameters.Write(text);
