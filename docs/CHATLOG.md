@@ -23,8 +23,20 @@
 The game sends a chat message from the player's own game: *say* and *whisper* as the routed RPC `Say` to the sender's own character, *shout* as the routed RPC `ChatMessage` with no target object; `ChatMessage` with type 3 and no text is a map ping and is not chat. The server reads these as they pass through it. The sender is the connection the message came on, never the sender id inside the message; a `Say` that is not aimed at the connection's own character is ignored, and so are texts that are empty or blanks and types other than the three above.
 
 - **Copies.** Where the game has a relations provider, the sender's game sends one copy to each recipient instead of one to everybody, so the same message passes through the server several times. The same text of the same player and the same type within 2 seconds counts once. (Someone who really types the same line twice within two seconds gets one line.)
-- **What the server cannot see.** A message the sender's game does not send through the server: a shout is sent to each other player of the sender's player list, one message each, so a player who is alone on the server sends it to nobody and there is no copy to read (seen with a Steam client, game 1.0.32). Nothing here knows who received a message. A modified game can send any text under its own account, or none.
+- **What the server cannot see.** A message the sender's game does not send through the server: a shout is sent to each other player of the sender's player list, one message each, so a player who is alone on the server sends it to nobody and there is no copy to read (seen with a Steam client, game 1.0.32), unless `[ChatLog] AloneEntry` is set (below). Nothing here knows who received a message. A modified game can send any text under its own account, or none.
 - **Growth.** The file only grows; rotate or trim it yourself (the server appends to the name each time, so moving it away is safe).
+
+## A player who is alone: `[ChatLog] AloneEntry`
+
+`[ChatLog] AloneEntry` (empty by default: off; only with `[ChatLog] Enabled`) is a name, say `Discord`. While at most one entry of the player list has a character (a player still choosing a character or loading does not count), every player list the server sends gets one more entry at its end: that name (at most 40 characters, `<` and `>` dropped), a user id `Chat_<number>` and a character id that belongs to no connection. The lone player's game then sends its shout to that entry as to another player; the server passes it on to nobody, since no connection has that id, and the chat log gets its line. Once a second player has a character the entry goes from the lists, and a shout passes through the server on its way to the other player anyway. The value is read each time a list is sent.
+
+What players see and what the game makes of it:
+
+- In the menu's player list (Esc, Players) the entry is a row of its own, under the player and the server: the name, the user id in small grey letters, a globe icon, and the game's buttons to report and to mute it (seen with a Steam client, game 1.0.32). It has no position, so it is not on the map.
+- The game counts it as a player where it counts the list: a creature drop marked one per player gives one piece more to a player who is alone. In game 1.0.32 these are three: Bonemass's Wishbone, the Elder's Swamp key and the Queen's drop.
+- The game's own shout when a player arrives ("I have arrived!") is a shout like any other: with the entry it is in the chat log for a lone player too, as it already is when two players are on.
+
+Nothing else changes: a say and a whisper never needed it (the server always sees them), and with the key empty or `[ChatLog] Enabled` off the lists are the game's own.
 
 ## A reader must treat the text as untrusted
 

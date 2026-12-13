@@ -31,7 +31,7 @@ namespace Valheim_Serverside.Features
 	public static class ChatIn
 	{
 		private const int Chunk = 65536;
-		private const int MaxName = 40;
+		internal const int MaxName = 40;
 		private const int MaxText = 256;
 		private const int PerSecond = 5;
 		private const int MaxWaiting = 100;
@@ -357,32 +357,10 @@ namespace Valheim_Serverside.Features
 		// To every player who is in: the list with the extra entry, then the message that names it.
 		private static void Show(string name, string text)
 		{
-			// a user id of a platform no account is on, the same for the same name
-			string user = "Chat_" + ((uint)name.GetStableHashCode()).ToString(CultureInfo.InvariantCulture);
-			List<ZNet.PlayerInfo> players = ZNet.instance.GetPlayerList();
-			ZPackage list = new ZPackage();
-			list.Write(players.Count + 1);
-			foreach (ZNet.PlayerInfo player in players)
-			{
-				list.Write(player.m_name);
-				list.Write(player.m_characterID);
-				list.Write(player.m_userInfo.m_id.ToString());
-				list.Write(player.m_userInfo.m_displayName);
-				list.Write(player.m_userInfo.m_serverAssignedDisplayName);
-				list.Write(player.m_userInfo.m_playfabId);
-				list.Write(player.m_publicPosition);
-				if (player.m_publicPosition)
-				{
-					list.Write(player.m_position);
-				}
-			}
-			list.Write(name);
-			list.Write(ZDOID.None);
-			list.Write(user);
-			list.Write("");
-			list.Write("");
-			list.Write("");
-			list.Write(false);
+			// a user id of a platform no account is on, the same for the same name; the list as the server sends it (with ChatLog's entry for a
+			// player who is alone, when it is due) and the speaker after it
+			string user = ChatLog.UserFor(name);
+			ZPackage list = ChatLog.WritePlayers(ZNet.instance.GetPlayerList(), name, user);
 
 			ZRoutedRpc routed = ZRoutedRpc.instance;
 			ZRoutedRpc.RoutedRPCData data = new ZRoutedRpc.RoutedRPCData

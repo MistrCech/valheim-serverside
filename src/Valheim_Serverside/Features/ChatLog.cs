@@ -18,9 +18,11 @@ namespace Valheim_Serverside.Features
 		- shout: the routed RPC "ChatMessage" to nobody in particular (Vector3 position, int type, UserInfo user, string text);
 		  the same RPC with type 3 and no text is a map ping.
 		Where the game has a relations provider the sender's game sends one copy to each recipient instead of one to everybody, so the same message
-		can arrive several times (hence the two seconds in which the same text of the same player counts once), or, for a player who is alone, not at all.
+		can arrive several times (hence the two seconds in which the same text of the same player counts once), or, for a player who is alone, not at all
+		(unless [ChatLog] AloneEntry is set: ChatLog.Alone.cs).
 
-		A reader only: nothing is dropped, nothing is changed. Off, nothing of this runs (no patch is applied).
+		A reader only: nothing is dropped, nothing is changed, but for the entry of [ChatLog] AloneEntry in the player lists the server sends. Off,
+		nothing of this runs (no patch is applied).
 	*/
 	public partial class ChatLog : IFeature
 	{
@@ -47,7 +49,9 @@ namespace Valheim_Serverside.Features
 		// Called once when the plugin is installed.
 		public static void Announce()
 		{
-			ServersidePlugin.logger.LogInfo($"Chat log: on, whispers {(Configuration.chatLogWhispers.Value ? "written" : "not written")}");
+			string alone = AloneName();
+			ServersidePlugin.logger.LogInfo($"Chat log: on, whispers {(Configuration.chatLogWhispers.Value ? "written" : "not written")}, "
+				+ (alone.Length > 0 ? "a player who is alone gets the list entry '" + alone + "'" : "no list entry for a player who is alone"));
 		}
 
 		// A reader of the routed RPCs, like DeathLog's: compares the method by hash before it reads anything more, reads from the package and puts the

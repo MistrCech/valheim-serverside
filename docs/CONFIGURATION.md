@@ -128,6 +128,7 @@ Every setting of Sarkastic.gg Dedicated Simulation. What the features do is in [
 | `[DeathLog] Enabled` | false | Write every player's death to `<world>.deaths.log` (see [Death log](FEATURES.md#death-log)). Needs a restart. |
 | `[ChatLog] Enabled` | false | Write every chat message (say and shout) to `<world>.chat.log` next to the world save, one JSON line each (see [Chat log](FEATURES.md#chat-log)). Needs a restart. |
 | `[ChatLog] Whispers` | false | Write whispers too. |
+| `[ChatLog] AloneEntry` | empty | A name for one more entry in the player list of a player who is alone, so that their shouts reach the server and the chat log (see [A player who is alone](CHATLOG.md#a-player-who-is-alone-chatlog-aloneentry)). The game counts the entry as a player for a creature drop marked one per player, so such a drop gives one piece more while it is there. Empty: no entry. |
 | `[ChatIn] Enabled` | false | Show every line a program appends to `<world>.chat.in` (`{"name":"...","text":"..."}`) to all players as chat of that name (see [Chat in](CHATLOG.md#chat-in-lines-from-outside-shown-as-chat)). Needs a restart. |
 | `[ChatIn] Shout` | false | How those lines are shown: `false` as ordinary speech (a white line, the text as written), `true` as a shout (yellow, in capitals). Needs a restart. |
 | `[ActivityLog] Enabled` | false | Write players' activity to `<world>.activity`; needs a restart. Also `Days`, `PositionSeconds`, `MaxMegabytesPerDay`. |

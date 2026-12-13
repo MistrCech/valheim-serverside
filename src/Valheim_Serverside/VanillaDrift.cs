@@ -57,6 +57,10 @@ namespace Valheim_Serverside
 			// Not replaced, but read by hand: the ward guard parses the routed RPC packet and keys on RPC names.
 			{ AccessTools.Method(typeof(ZRoutedRpc), "RPC_RoutedRPC"), new[] { "RoutedRPCData::.ctor", "RoutedRPCData::Deserialize", "ZRoutedRpc::HandleRoutedRPC", "ZRoutedRpc::RouteRPC" } },
 			{ AccessTools.Method(typeof(ZRoutedRpc.RoutedRPCData), "Deserialize"), new[] { "ZPackage::ReadInt", "ZPackage::ReadLong", "ZPackage::ReadPackage", "ZPackage::ReadZDOID" } },
+			// Not replaced, but relied on: ChatLog's entry for a player who is alone goes into the list where WritePlayerInfo writes it, which
+			// SendPlayerList sends to every player; ChatLog.WritePlayers writes the same fields in the same order.
+			{ AccessTools.Method(typeof(ZNet), "SendPlayerList"), new[] { "ZNet::UpdatePlayerList", "ZNet::WritePlayerInfo", "ZNetPeer::IsReady", "ZRpc::Invoke" } },
+			{ AccessTools.Method(typeof(ZNet), "WritePlayerInfo"), new[] { "ZPackage::.ctor", "ZPackage::Write" } },
 			// Not replaced, but relied on: the portal lock's Protect judges hits and hammer removals of portals where they pass the server, and
 			// they do because a player's game sends both to the game that owns the piece (which the lock never lets a stranger's game be).
 			{ AccessTools.Method(typeof(WearNTear), "Damage"), new[] { "ZNetView::InvokeRPC", "ZNetView::IsValid" } },

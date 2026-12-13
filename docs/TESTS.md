@@ -530,3 +530,27 @@ pins), the shout type in a real client, and more than one real client at once.
 Seen on the side, about the chat log and not about this feature: the lone real client's own shout made no line in `<world>.chat.log`. On Steam the game sends a
 shout to each other player in its player list, one message each, and to nobody when there is no other player, so the server never sees the shout of a player who
 is alone.
+
+## A player who is alone (1.41.0)
+
+`[ChatLog] AloneEntry = Discord` with `[ChatLog] Enabled` and `[ChatIn] Enabled`, on the test world (game 1.0.32) with two simulated players: A with a character,
+B connected but still without one (`alonerun.sh <label> on|off`). A's shout is sent as a client sends it: one message to each list entry with a character other
+than A's own. With the key set, 5 checks, 0 failed:
+
+- while A is alone, the list each is sent holds three entries, the last `Discord` with a user id `Chat_<number>` and a character of its own;
+- A shouts: B is sent nothing (it has no character), the chat log has the line once;
+- a line of `<world>.chat.in` while A is alone: the list sent with it is A, B, the `Discord` entry, then the line's speaker (no character), in this order;
+- B gets a character: the list is A and B again, no `Discord`;
+- A shouts with B there: B is sent it once, the chat log has one line more.
+
+With the key empty (`off`), the same 5 checks: no entry in any list (the line's speaker comes right after A and B), A's lone shout reaches nobody and the chat log has
+no line of it; with B's character, as with the key set.
+The start logs `no list entry for a player who is alone` then, and the vanilla drift check covers the two methods the entry relies on (`ZNet.SendPlayerList`,
+`ZNet.WritePlayerInfo`). The scan of the game's creatures found three drops marked one per player (Bonemass: Wishbone, the Elder: Swamp key, the Queen: her
+drop). The chat in test of 1.40.0 was run again on the same code (13 checks, 0 failed).
+
+**A real client** (game 1.0.32 on Steam, alone on the local test server with the live configuration and `AloneEntry = Discord`): its player list held its own entry
+and `Discord` with the user id `Chat_<number>`; a shout typed alone made a line in `<world>.chat.log`, and so did the game's own "I have arrived!" when it joined;
+no "Failed to send chat message" or other chat error in its log (one vanilla warning at arrival, before the server knew its character: its own entry with
+character 0:0 was skipped). The menu's player list (Esc, Players) showed three rows: the player, the server (Host), and `Discord` with a globe icon, the user id in
+small grey letters, and the buttons to report and to mute. Not tried: muting the entry, a boss drop, more than one real client.

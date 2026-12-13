@@ -1,3 +1,16 @@
+## [1.41.0] - 2026-12-13
+
+### Added
+
+- `[ChatLog] AloneEntry` (empty by default: off): the shout of a player who is alone on the server reaches the chat log. The game
+  sends a shout to each other player of its player list, so a lone player's shout went to nobody and the server never saw it.
+  With a name set (`Discord`, say), while at most one player has a character, every player list the server sends ends with one
+  more entry of that name, whose character belongs to no connection: the lone player's game sends the shout to it, the server
+  passes it on to nobody, and the chat log has its line. The entry shows in the menu's player list (with the game's buttons to
+  report and mute it), not on the map. The game counts it as a player for a creature drop marked one per player (Bonemass's
+  Wishbone, the Elder's Swamp key, the Queen's drop in game 1.0.32), so a lone player gets one more of such a drop while it is
+  there. Vanilla clients. See `docs/CHATLOG.md`.
+
 ## [1.40.0] - 2026-12-13
 
 ### Added
