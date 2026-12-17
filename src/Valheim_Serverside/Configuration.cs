@@ -42,6 +42,7 @@ namespace PluginConfiguration
 		public static ConfigEntry<bool> fixServerSmoke;
 		public static ConfigEntry<bool> fixAntiSting;
 		public static ConfigEntry<bool> fixStatCredit;
+		public static ConfigEntry<bool> fixStationRefund;
 
 		public static ConfigEntry<bool> characterGuardEnabled;
 		public static ConfigEntry<Valheim_Serverside.Features.CharacterGuard.NewCharacterPolicy> characterGuardNewCharacters;

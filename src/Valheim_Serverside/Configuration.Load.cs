@@ -500,6 +500,8 @@ namespace PluginConfiguration
 				"Let creatures flee a player who drank something that makes them flee, as the Anti-Sting Concoction does Deathsquitos. The game that runs a creature checks the player's status effects, which exist only in that player's own game, so with the server running the creatures the drink did nothing. The server sees the drink's glow, which the player's game shows to everyone for as long as the drink lasts, and answers that check from it.");
 			fixStatCredit = config.Bind<bool>("Fixes", "StatCredit", true,
 				"Let players get their chops and mining in their stats, as in vanilla: a player's hit on a tree, a log or a rock the server runs hands that object to the player's game, which counts it. The game only counts these (TreeChops, Tree -- the \"Lumberjack\" achievement --, Logs, MineHits, Mines ...) in the game that runs the object, for its own local player, so with the server running them nobody got them. The object goes back to the server when the player leaves, like everything else a player owns.");
+			fixStationRefund = config.Bind<bool>("Fixes", "StationRefund", true,
+				"Give back an item put into a station that had just filled up: food on a cooking station or oven, the ingredients for a fermenter, fuel for a fireplace or torch. The player's game checks its own copy of the station, takes the item out of the bag and asks the station's owner -- with this mod usually the server -- to add it; when the station filled up in the meantime (pressing quickly, or another player), the game drops the request and the item is gone. Here the server drops such an item in front of the station, within 5 seconds of it filling up and at most 5 items per filling (a request does not prove that anything was used up).");
 		}
 	}
 }
