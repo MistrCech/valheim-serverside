@@ -19,16 +19,26 @@ namespace Valheim_Serverside.Features
 
 		The owner checks again and, when the station is full (no free slot, already fermenting, fuel at the
 		maximum), does nothing: the item is neither added nor given back. The player's copy lags the owner's by a
-		round trip, so pressing the use key quickly while a station fills -- or another player filling it at the
-		same moment -- sends items after it is full. With this mod the server owns nearly every station near
-		players, so the window is the full round trip to the server. Reported on a live server: ten bread doughs
-		into an oven, nine breads out. (Smelters and kilns do not lose anything this way: their owner adds what it
-		is sent without checking, which is how a smelter ends up with 21 of 20 coal.)
+		round trip plus the wait for the next send to that player (SendIntervalMs), so pressing the use key
+		quickly while a station fills -- or another player filling it at the same moment -- sends items after it
+		is full. With this mod the server owns nearly every station near players, so this is the usual case.
+		Reported on a live server: ten bread doughs into an oven, nine breads out. (Smelters and kilns do not lose
+		anything this way: their owner adds what it is sent without checking, which is how a smelter ends up with
+		21 of 20 coal.)
 
-		Here the server drops such an item in front of the station (a cooking station: where it puts out cooked
-		food, see SpawnItem; a fermenter: its output point; a fireplace: a metre towards the player), so the
-		player can pick it up again. The request only names the item, and a game that is not honest can send it
-		without having used anything up, so an item is given back only:
+		Two parts, neither of which a player should notice:
+
+		- After every request a player makes to a station, the station is sent at once to that player and to
+		  every other player whose game has it, instead of with the next round of sends. Their copy is then behind
+		  by one trip, not a round trip plus up to SendIntervalMs, and the game's own check ("no room", "can't add
+		  more") catches nearly every press that would have been lost, before the item leaves the bag.
+		- An item that is lost anyway is given back to the player who sent it: it is made at their character's
+		  feet and handed to their game straight away, so their game picks it up into the bag as it would any item
+		  at their feet (they see the usual "+1" line). If they have turned auto-pickup off, or the bag is full or
+		  too heavy, it waits at their feet.
+
+		The request only names the item, and a game that is not honest can send it without having used anything
+		up, so an item is given back only:
 		- if the station could have taken it (a cooking station's or fermenter's input, a fireplace's fuel);
 		- if the request comes from a player, not from the server itself;
 		- within RefundWindowSeconds of the station filling up, and at most MaxRefundsPerFill times per filling.
@@ -94,34 +104,72 @@ namespace Valheim_Serverside.Features
 			return true;
 		}
 
-		private static void Drop(Component station, long sender, GameObject prefab, bool cheated, Vector3 position, Vector3 forward, float force, string what)
+		/*
+			Sends the object now, instead of with the next round, to the player who sent the request and to every
+			other player near it whose game already has it. SendZDOs sends that player everything that is due, this
+			object first; what it sends is not sent again by the next round, so this adds sends, not data. A game
+			that floods the server with requests gets at most one such send per MinSendGapSeconds; within the gap
+			the object is still sent first, with the next round.
+		*/
+		public const float MinSendGapSeconds = 0.03f;
+
+		// When each player (by connection) was last sent to from here.
+		private static readonly Dictionary<long, float> s_lastSend = new Dictionary<long, float>();
+
+		private static void SendNow(ZDOID id, long sender)
 		{
+			ZDOMan zdoman = ZDOMan.instance;
+			ZDO zdo = zdoman != null && !id.IsNone() ? zdoman.GetZDO(id) : null;
+			if (zdo == null)
+			{
+				return;
+			}
+			float now = Time.time;
+			if (s_lastSend.Count > 256)
+			{
+				s_lastSend.Clear();
+			}
+			foreach (ZDOMan.ZDOPeer peer in zdoman.m_peers)
+			{
+				long uid = peer.m_peer.m_uid;
+				if (uid != sender && !(peer.m_zdos.ContainsKey(id) && ZNetScene.InActiveArea(zdo.GetPosition(), ZoneSystem.GetZone(peer.m_peer.GetRefPos()))))
+				{
+					continue;
+				}
+				peer.ForceSendZDO(id);
+				if (!s_lastSend.TryGetValue(uid, out float last) || now - last >= MinSendGapSeconds || now < last)
+				{
+					s_lastSend[uid] = now;
+					zdoman.SendZDOs(peer, flush: false);
+				}
+			}
+		}
+
+		private static void GiveBack(Component station, long sender, GameObject prefab, bool cheated, string what)
+		{
+			ZNetPeer peer = ZNet.instance.GetPeer(sender);
+			ZDO character = Peers.Character(peer);
+			Vector3 position = character != null ? character.GetPosition()
+				: peer != null ? peer.GetRefPos()
+				: station.transform.position;
+			position += Vector3.up;   // where the game looks for items to pick up (Player.AutoPickup)
 			GameObject go = UnityEngine.Object.Instantiate(prefab, position, Quaternion.Euler(0f, UnityEngine.Random.Range(0, 360), 0f));
 			ItemDrop drop = go.GetComponent<ItemDrop>();
 			if (drop)
 			{
 				ItemDrop.OnCreateNew(drop, cheated);
+				drop.Save();   // while the server still owns it; Start would save only as its owner
 			}
-			Rigidbody body = go.GetComponent<Rigidbody>();
-			if (body)
+			ZNetView nview = go.GetComponent<ZNetView>();
+			bool handed = false;
+			if (peer != null && nview && nview.IsValid())
 			{
-				body.linearVelocity = forward * force;
+				// The player's game picks up only what it owns; owning it from the start saves asking for it.
+				nview.GetZDO().SetOwner(sender);
+				SendNow(nview.GetZDO().m_uid, sender);
+				handed = true;
 			}
-			ServersidePlugin.logger.LogInfo($"StationRefund: {prefab.name} from {sender} found {what} {(global::Utils.GetPrefabName(station.gameObject))} at {station.transform.position} full; dropped it in front of it");
-		}
-
-		// Where the player is; the reference position of a player's connection is their character's.
-		private static Vector3 UserPoint(long sender, Component station)
-		{
-			ZNetPeer peer = ZNet.instance.GetPeer(sender);
-			return peer != null ? peer.GetRefPos() : station.transform.position + station.transform.forward;
-		}
-
-		private static Vector3 Towards(Vector3 from, Vector3 to)
-		{
-			Vector3 dir = to - from;
-			dir.y = 0f;
-			return dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector3.forward;
+			ServersidePlugin.logger.LogInfo($"StationRefund: {prefab.name} from {sender} found {what} {(global::Utils.GetPrefabName(station.gameObject))} at {station.transform.position} full; gave it back at {position}{(handed ? "" : " (not handed over)")}");
 		}
 
 		private static void Warn(Exception e)
@@ -148,26 +196,12 @@ namespace Valheim_Serverside.Features
 						return;
 					}
 					GameObject prefab = ObjectDB.instance ? ObjectDB.instance.GetItemPrefab(itemName) : null;
-					if (prefab == null || __instance.m_slots == null || __instance.m_slots.Length == 0 || !MayRefund(__instance.m_nview))
+					if (prefab == null || !MayRefund(__instance.m_nview))
 					{
 						return;
 					}
-					// Where SpawnItem puts the cooked food of the last slot.
-					Vector3 position;
-					Vector3 forward;
-					if (__instance.m_spawnPoint != null)
-					{
-						position = __instance.m_spawnPoint.position;
-						forward = __instance.m_spawnPoint.forward;
-					}
-					else
-					{
-						Vector3 slot = __instance.m_slots[__instance.m_slots.Length - 1].position;
-						forward = Towards(slot, UserPoint(sender, __instance));
-						position = slot + forward * 0.5f;
-					}
 					bool cheated = __args.Length > 2 && __args[2] is bool b && b;
-					Drop(__instance, sender, prefab, cheated, position, forward, __instance.m_spawnForce, "the cooking station");
+					GiveBack(__instance, sender, prefab, cheated, "the cooking station");
 				}
 				catch (Exception e)
 				{
@@ -175,13 +209,17 @@ namespace Valheim_Serverside.Features
 				}
 			}
 
-			static void Postfix(CookingStation __instance, bool __state)
+			static void Postfix(CookingStation __instance, long sender, bool __state)
 			{
 				try
 				{
 					if (__state && __instance.GetFreeSlot() == -1)
 					{
 						Filled(__instance.m_nview);
+					}
+					if (Active(__instance.m_nview, sender))
+					{
+						SendNow(__instance.m_nview.GetZDO().m_uid, sender);
 					}
 				}
 				catch (Exception e)
@@ -214,10 +252,8 @@ namespace Valheim_Serverside.Features
 					{
 						return;
 					}
-					Transform output = __instance.m_outputPoint ? __instance.m_outputPoint : __instance.transform;
-					Vector3 forward = Towards(output.position, UserPoint(sender, __instance));
 					bool cheated = __args.Length > 2 && __args[2] is bool b && b;
-					Drop(__instance, sender, prefab, cheated, output.position + forward * 0.3f, forward, 1f, "the fermenter");
+					GiveBack(__instance, sender, prefab, cheated, "the fermenter");
 				}
 				catch (Exception e)
 				{
@@ -225,13 +261,17 @@ namespace Valheim_Serverside.Features
 				}
 			}
 
-			static void Postfix(Fermenter __instance, bool __state)
+			static void Postfix(Fermenter __instance, long sender, bool __state)
 			{
 				try
 				{
 					if (__state && __instance.GetStatus() != Fermenter.Status.Empty)
 					{
 						Filled(__instance.m_nview);
+					}
+					if (Active(__instance.m_nview, sender))
+					{
+						SendNow(__instance.m_nview.GetZDO().m_uid, sender);
 					}
 				}
 				catch (Exception e)
@@ -268,9 +308,7 @@ namespace Valheim_Serverside.Features
 					{
 						return;
 					}
-					Vector3 forward = Towards(__instance.transform.position, UserPoint(sender, __instance));
-					Vector3 position = __instance.transform.position + forward * 1f + Vector3.up * 0.5f;
-					Drop(__instance, sender, __instance.m_fuelItem.gameObject, false, position, forward, 1f, "the fireplace");
+					GiveBack(__instance, sender, __instance.m_fuelItem.gameObject, false, "the fireplace");
 				}
 				catch (Exception e)
 				{
@@ -278,13 +316,17 @@ namespace Valheim_Serverside.Features
 				}
 			}
 
-			static void Postfix(Fireplace __instance, bool __state)
+			static void Postfix(Fireplace __instance, long sender, bool __state)
 			{
 				try
 				{
 					if (__state && Full(__instance))
 					{
 						Filled(__instance.m_nview);
+					}
+					if (Active(__instance.m_nview, sender))
+					{
+						SendNow(__instance.m_nview.GetZDO().m_uid, sender);
 					}
 				}
 				catch (Exception e)
