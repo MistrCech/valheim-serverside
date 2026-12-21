@@ -554,3 +554,20 @@ and `Discord` with the user id `Chat_<number>`; a shout typed alone made a line 
 no "Failed to send chat message" or other chat error in its log (one vanilla warning at arrival, before the server knew its character: its own entry with
 character 0:0 was skipped). The menu's player list (Esc, Players) showed three rows: the player, the server (Host), and `Discord` with a globe icon, the user id in
 small grey letters, and the buttons to report and to mute. Not tried: muting the entry, a boss drop, more than one real client.
+
+## Station refund
+
+`[Fixes] StationRefund`, tested on 17 December 2026 on a fresh world (game 1.0.32, dedicated server on Windows) with a test plugin that spawns, owned by the server, an oven, a cooking station, an iron cooking station, a fermenter, a fire pit, a hearth and a sconce, and sends `RPC_AddItem` / `RPC_AddFuel` as a player's game does (sender id 424242). For each: filling it up (4, 2 and 5 items of food, 1 mead base, 9 and 20 wood, 4 resin) dropped nothing; one more item with the fix off was lost, as in vanilla; with it on one more was dropped in front of the station; an item sent as cheated was dropped marked cheated (food and mead base; fuel has no such flag); an item the station does not take was not given back; the same request routed from the server itself was not given back; of 8 more only as many were given back as make 5 for that filling; and on stations filled 6 s before (the fill time set back, since stations far from any player are unloaded within a frame) nothing was given back. 57 of 57 checks passed, one `StationRefund:` line was logged per item given back (35), no exceptions.
+
+Changed on 21 December 2026: the station is sent to the player at once after each request, and an item lost anyway is given back at the player's feet, handed to their game, instead of being dropped in front of the station. Tested with a real game (1.0.32, a bot plugin pressing the use key) against a local dedicated server with the same settings as a live one (`SendIntervalMs` 100), Steam's fake lag 25 ms each way (75 ms in the slower rows), a fresh station for every run, the bot 1.5 m from it (3 m in the last row). Items lost over two series of 19 and 22 runs, for the build without this feature / with the first version / with this one:
+
+| run | without | first version | this version |
+|---|---|---|---|
+| cooking station, 4 presses 100 ms apart, 12 runs | 12 lost | 0 lost, 11 dropped | 0 lost, 7 given back |
+| fermenter, 3 presses 100 ms apart, 8 runs | 10 lost | 0 lost, 8 dropped | 0 lost, 5 given back |
+| fire pit, use key held 4 s, 6 runs | none | none | none |
+| cooking station, 150 ms apart, 75 ms lag, 6 runs | 5 lost | 0 lost, 5 dropped | none needed |
+| fire pit held, 75 ms lag, 6 runs | 5 lost | 0 lost, 5 dropped | none needed |
+| cooking station, 100 ms apart, 3 m away, 3 runs | 3 lost | 0 lost, 2 dropped | 0 lost, 1 given back |
+
+Every item given back was in the bag 3 s later. Of those dropped in front of the station, 3 still lay on the ground (2.3 to 3 m from the bot); the others were within the game's pickup range of the bot and pulled in. With the station sent at once, the bot's game saw it full before the next press in the slower rows, so nothing reached the full station; at 100 ms between presses the round trip plus a frame on each side is still longer than the gap, and those few are given back. No warnings or exceptions in the server log.

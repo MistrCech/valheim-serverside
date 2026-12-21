@@ -1,3 +1,15 @@
+## [Unreleased]
+
+### Fixed
+
+- `[Fixes] StationRefund` (on by default): an item put into a station that had just filled up is given back -- food on a cooking
+  station or oven, the ingredients for a fermenter, fuel for a fireplace or torch. The player's game checks its own copy of the station
+  and uses the item up before the station's owner, usually the server here, adds it; an item that arrived after the station filled up
+  (pressing quickly, or another player) was dropped by the game and lost -- ten bread doughs in, nine breads out. The server now sends
+  the station to that player at once after each request, so their game sees it full sooner and keeps the item, and an item lost anyway
+  is given back at the player's feet, where their game picks it up into the bag (they see the usual pickup line); within 5 seconds of
+  the station filling up and at most 5 items per filling.
+
 ## [1.41.0] - 2026-12-13
 
 ### Added
