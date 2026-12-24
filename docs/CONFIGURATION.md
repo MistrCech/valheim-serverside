@@ -126,6 +126,27 @@ Every setting of Sarkastic.gg Dedicated Simulation. What the features do is in [
 | `[AntiCheat] StaminaAttacks` | 12 | Melee attacks in 20 seconds, with a weapon that costs 4 stamina or more, in which the stamina does not move, neither at the hits nor in the samples the server takes every half second between them (an honest character whose stamina is back at the top at every swing shows "top minus cost" between two) (4 to 200). |
 | `[AntiCheat] MaxDamage` | 0 | The most damage one hit may deal, all types together. 0 (automatic): the server works out from the game's own items and status effects the strongest hit a weapon a player can make sends, every multiplier at its largest (quality, world level, the special attack, the strongest damage status effect), and allows 1.5 times that (3006 on game 1.0.20 at world level 0, logged at start as "Damage bound"). The butcher knife, which works only on tamed animals, has a bound of its own (9000) that counts only against a tamed animal with the knife in hand. A positive value is used as it is (a world with higher damage settings, or a mod that makes weapons stronger); the knife keeps its own bound on a tamed animal. The cheats this is for deal many times more. |
 | `[AntiCheat] SkillGainFactor` / `SkillAllowance` | 3 / 80 | A skill level is let through when the experience it costs from the first level seen is at most `SkillGainFactor` times the experience of the hits the server has counted plus `SkillAllowance` (reaching level 10 from 0 costs about 76, level 20 about 330). |
+| `[WorldStats] Enabled` | true | Count what happens in this world (kills, drops, pieces built, ...) and share the counts with connected games whose mods ask for them. The counts stay on this server and its game connections; no outside service is contacted. Needs a restart. See [World Stats](WORLDSTATS.md). |
+| `[WorldStats] Kills` | true | Creature deaths by creature and level. |
+| `[WorldStats] Drops` | true | Items rolled when a creature dies, by creature, level and item. |
+| `[WorldStats] Yield` | true | Real drop rates: death rolls and the items they gave, counted together. Needs Kills and Drops. |
+| `[WorldStats] Bosses` | true | Boss deaths by boss and level. |
+| `[WorldStats] Causes` | true | Creature deaths by the type of the last hit and level. |
+| `[WorldStats] Day` | true | The world's day number. |
+| `[WorldStats] Clock` | true | The world's time in seconds. |
+| `[WorldStats] Players` | true | How many players are connected. |
+| `[WorldStats] Keys` | true | Whether a global key of the world is set. |
+| `[WorldStats] Crafts` | true | Items crafted, as reported by a cooperating mod. The game does not tell the server about crafting, so without such a mod this stays at 0. |
+| `[WorldStats] Built` | true | Pieces placed by players. |
+| `[WorldStats] Destroyed` | true | Player-built pieces removed, whatever the cause. |
+| `[WorldStats] Pickups` | true | Items picked up from the ground (estimate, one per item object, not per unit of a stack). |
+| `[WorldStats] Positions` | false | Sensitive: where each player is, including players hidden on the map. |
+| `[WorldStats] Equipment` | false | Sensitive: how many equipment slots each player has in use. Never what is in the bag. |
+| `[WorldStats] Sessions` | false | Sensitive: each player's kills and deaths since connecting. |
+| `[WorldStats] Locations` | false | Sensitive: coordinates of generated locations, including boss altars. |
+| `[WorldStats] Regions` | false | Sensitive: number of players in each 100 m area, including players hidden on the map. |
+| `[WorldStats] AdminsOnly` | true | Only admins may read the sensitive topics. Off: every connected player may read the ones that are switched on. |
+| `[WorldStats] FlushSeconds` | 3 | Seconds between updates to subscribed games (2 to 60). Only changes are sent. |
 | `[DeathLog] Enabled` | false | Write every player's death to `<world>.deaths.log` (see [Death log](FEATURES.md#death-log)). Needs a restart. |
 | `[ChatLog] Enabled` | false | Write every chat message (say and shout) to `<world>.chat.log` next to the world save, one JSON line each (see [Chat log](FEATURES.md#chat-log)). Needs a restart. |
 | `[ChatLog] Whispers` | false | Write whispers too. |

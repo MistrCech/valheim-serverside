@@ -92,6 +92,7 @@ namespace Valheim_Serverside
 			availableFeatures.AddFeature(new Features.Decay());
 			availableFeatures.AddFeature(new Features.AntiCheat());
 			availableFeatures.AddFeature(new Features.DeathLog());
+			availableFeatures.AddFeature(new Features.WorldStats());
 			availableFeatures.AddFeature(new Features.ChatLog());
 			availableFeatures.AddFeature(new Features.ActivityLog());
 			availableFeatures.AddFeature(new Features.RpcCensus());

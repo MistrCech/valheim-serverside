@@ -40,6 +40,7 @@ On by default:
 - **Smoother server frames:** world updates reach every player at a steady interval, one slow frame does not make the next one slow, new zones are generated one per tick, and Unity's idle job worker threads are capped.
 - **Server-side networking limits** from BetterNetworking, with a per-player log of how often they are reached.
 - **Commands on the server console**, for panels that write to standard input: `save`, `stop`, `players`, `tp`, `give`, `spawn`, `heal`, `broadcast`, `event`, and the game's own `kick` and `ban`.
+- **World Stats:** the server counts kills, drops and building in its world and shares the counts with players' mods that ask for them, such as real trophy drop rates. Nothing goes to an outside service. `[WorldStats] Enabled = false` turns it off. See [docs/WORLDSTATS.md](https://github.com/MistrCech/valheim-serverside/blob/main/docs/WORLDSTATS.md).
 
 Off until you switch them on. A server that changes no setting gets only the list above:
 

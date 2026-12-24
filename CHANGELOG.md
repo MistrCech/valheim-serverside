@@ -1,3 +1,14 @@
+## [Unreleased]
+
+### Added
+
+- `[WorldStats]` (on by default): the server counts what happens in its world -- creatures killed, items they dropped, bosses,
+  pieces built and destroyed, items picked up -- and shares the counts with connected games whose mods ask for them, for example
+  to show a trophy's real drop rate on this server. A mod subscribes once and the server sends only what changed. Nothing leaves
+  the game connection, no outside service is contacted, and a player without such a mod notices nothing. Topics that could give
+  an advantage (positions, player counts by area, worn equipment, kills and deaths per player, location coordinates) are off by
+  default and only for admins when switched on. See [World Stats](docs/WORLDSTATS.md).
+
 ## [1.41.1] - 2026-12-21
 
 ### Fixed
