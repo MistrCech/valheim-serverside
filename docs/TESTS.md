@@ -2,6 +2,42 @@
 
 What the larger features of the plugin were tested with, in full (the README keeps a summary).
 
+## World Stats (unreleased)
+
+Written up below from the first run. The same 141 checks and the seven after a restart passed again on December 24, 2026,
+on top of 1.41.1 and with the final names. Then with a real client (1.0.32) and a
+TrophyPercent build on a private server without a config file: 21 boars killed on the server, 20 of them by damage with the
+game's own drop table, five with two levels. The pinned text followed from `World no rolls` to `World 23.81% (5/21)`, equal to a
+separate count of the drop rolls, and showed the same five seconds after the player spawned again on the restarted server.
+
+On December 17, 2026 a private Valheim 1.0.32 dedicated server passed 141 checks with simulated
+connections and seven checks after restart. With a fresh config, both peers discovered the public topics
+and subscribed to two yield keys. Thirteen controlled Boar deaths (including one disabled direct drop
+and one empty roll) produced 12 rolls and 12 units. There were no inline updates. Calling the flush hook
+with its timer due sent one changed row to each peer. An unchanged flush sent nothing. After invoking the
+disconnect hook for one peer, one more two-unit death updated only the remaining peer. Totals after restart
+were 13 rolls, 14 units and 14 Unknown last hits. Non-death rolls did not enter the totals.
+
+The probe covered direct and ragdoll paths, levels 1 and 2, one-shot queries, forged sender, invalid level,
+oversized input, rate limiting and private region access (off, non-admin, admin, public override).
+The probe exercised serialized routed packets and captured outgoing replies. It subscribed to all eight
+new topics and verified initial rows and indexed changes. Fixtures used a reported Club recipe, an
+incoming woodwall ZDO, piece and Wood removals, a reference point, replicated death, equipped hand
+and synthetic altar. The four aggregates survived restart. Each sensitive addition refused requests
+while off and from non-admins while enabled. Admin snapshots, revocation before flush, public override,
+17-key rejection, disabled Built and invalid craft reports passed.
+
+In six bursts of 10,000 direct increments to one piece key, 50 simulated subscribers each received
+one changed row per due flush. Each burst took 4.029-8.254 ms for counting and 0.254-3.425 ms for the
+synchronous flush including probe capture (median 0.280 ms). Each flush produced 50 messages carrying
+1,100 serialized parameter bytes total. Immediate repeat flushes sent nothing. These timings exclude
+gameplay, transport overhead and real socket delivery. They measure main-thread work, not total frame time.
+
+A private windowed client with TrophyPercent subscribed to Boar while connected to a private dedicated
+server. After the empty snapshot the probe triggered one guaranteed trophy roll. The pinned text changed
+from `World no rolls` to `World 100% (1/1)` and the tooltip showed one trophy in one roll. No live
+rider handoff or multi-client network throughput test was performed.
+
 ## Ward guard
 
 Tested on a copy of the live world with three simulated players -- a ward's owner, a stranger and a friend put on the ward's list in the middle -- sending each request as a client does, in four runs: guard off (the same requests all went through: the stranger damaged and took down the wall, opened the chest, used the door, switched the fire pit off, claimed the bed and switched the ward off as its owner), On, LogOnly (everything went through, each refusal logged as "LogOnly: let through") and with `DestroyRequests` On. With it on: the stranger's and the friend's hits left the warded wall untouched, a wall outside every ward was hit as before, and the owner's hit, the friend's after he was put on the list, a creature's hit (a creature of the sender's game), a hit with no attacker and an admin's went through; a creature of another player's game named as the attacker, `RPC_Remove`, the chest (it answered "no"), the door, the fire pit's switch and the bed were refused, ore put into the smelter was taken; a hit sent as another player and a ward switched off in the owner's name were dropped; with `DestroyRequests` On a request for a wall the stranger does not own was taken out, and of a request for two objects only the foreign one. Finding the wards among 349 000 objects takes 6.5 ms every 5 seconds. Then with a real, unmodified Valheim 1.0.20 client (headless, its own profile) standing 1.5 m from a warded wall and hitting it with its bare hands: with the guard off the wall was down to 91 health after the first round and gone after the second; with it on, in the first round (not on the ward's list) the wall stayed untouched and the server logged "tried to hit woodwall ... refused", and in the second (written on the list) the wall was hit as in the game. The client played on for a minute with Spoofing, Structures and Interactions on and was never refused anything else.

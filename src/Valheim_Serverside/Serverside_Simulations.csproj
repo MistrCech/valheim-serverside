@@ -133,6 +133,9 @@
     <Compile Include="Features\LocationIcons.cs" />
     <Compile Include="Features\FireControl.cs" />
     <Compile Include="Features\WorldIndex.cs" />
+    <Compile Include="Features\WorldStats.cs" />
+    <Compile Include="Features\WorldStats.Observations.cs" />
+    <Compile Include="Features\WorldStats.Rpc.cs" />
     <Compile Include="Features\GuardianStones.cs" />
     <Compile Include="Features\PortalLock.cs" />
     <Compile Include="Features\PortalLock.Access.cs" />

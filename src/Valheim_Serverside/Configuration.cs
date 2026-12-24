@@ -201,6 +201,28 @@ namespace PluginConfiguration
 		public static ConfigEntry<bool> fireControlFireplaceIgnition;
 		public static ConfigEntry<bool> fireControlOnlyProjectiles;
 
+		public static ConfigEntry<bool> worldStatsEnabled;
+		public static ConfigEntry<bool> worldStatsKills;
+		public static ConfigEntry<bool> worldStatsDrops;
+		public static ConfigEntry<bool> worldStatsYield;
+		public static ConfigEntry<bool> worldStatsBosses;
+		public static ConfigEntry<bool> worldStatsCauses;
+		public static ConfigEntry<bool> worldStatsDay;
+		public static ConfigEntry<bool> worldStatsClock;
+		public static ConfigEntry<bool> worldStatsPlayers;
+		public static ConfigEntry<bool> worldStatsKeys;
+		public static ConfigEntry<bool> worldStatsCrafts;
+		public static ConfigEntry<bool> worldStatsBuilt;
+		public static ConfigEntry<bool> worldStatsDestroyed;
+		public static ConfigEntry<bool> worldStatsPickups;
+		public static ConfigEntry<bool> worldStatsPositions;
+		public static ConfigEntry<bool> worldStatsEquipment;
+		public static ConfigEntry<bool> worldStatsSessions;
+		public static ConfigEntry<bool> worldStatsLocations;
+		public static ConfigEntry<bool> worldStatsRegions;
+		public static ConfigEntry<bool> worldStatsAdminsOnly;
+		public static ConfigEntry<int> worldStatsFlushSeconds;
+
 		public static ConfigEntry<bool> deathLogEnabled;
 
 		public static ConfigEntry<bool> chatLogEnabled;

@@ -427,6 +427,49 @@ namespace PluginConfiguration
 			fireControlOnlyProjectiles = config.Bind<bool>("FireControl", "OnlyProjectiles", false,
 				"Only projectiles start fires: a fire arrow, a Staff of Embers fireball, a meteor or a lava rock, and what they set alight burns and spreads as before (within MaxRadius and MaxSpread). Nothing a base has -- no fireplace, bonfire, campfire, hearth, brazier or torch, no fire they lit -- throws a spark or sets anything alight, so a player's own build never sets it on fire. Surtlings' and fuling shamans' fireballs never set anything alight in the game.");
 
+			worldStatsEnabled = config.Bind<bool>("WorldStats", "Enabled", true,
+				"Count what happens in this world (kills, drops, pieces built, ...) and share the counts with connected games whose mods ask for them. The counts stay on this server and its game connections; no outside service is contacted. Needs a restart. See docs/WORLDSTATS.md.");
+			worldStatsKills = config.Bind<bool>("WorldStats", "Kills", true,
+				"Creature deaths by creature and level.");
+			worldStatsDrops = config.Bind<bool>("WorldStats", "Drops", true,
+				"Items rolled when a creature dies, by creature, level and item.");
+			worldStatsYield = config.Bind<bool>("WorldStats", "Yield", true,
+				"Real drop rates: death rolls and the items they gave, counted together. Needs Kills and Drops.");
+			worldStatsBosses = config.Bind<bool>("WorldStats", "Bosses", true,
+				"Boss deaths by boss and level.");
+			worldStatsCauses = config.Bind<bool>("WorldStats", "Causes", true,
+				"Creature deaths by the type of the last hit and level.");
+			worldStatsDay = config.Bind<bool>("WorldStats", "Day", true,
+				"The world's day number.");
+			worldStatsClock = config.Bind<bool>("WorldStats", "Clock", true,
+				"The world's time in seconds.");
+			worldStatsPlayers = config.Bind<bool>("WorldStats", "Players", true,
+				"How many players are connected.");
+			worldStatsKeys = config.Bind<bool>("WorldStats", "Keys", true,
+				"Whether a global key of the world is set.");
+			worldStatsCrafts = config.Bind<bool>("WorldStats", "Crafts", true,
+				"Items crafted, as reported by a cooperating mod. The game does not tell the server about crafting, so without such a mod this stays at 0.");
+			worldStatsBuilt = config.Bind<bool>("WorldStats", "Built", true,
+				"Pieces placed by players.");
+			worldStatsDestroyed = config.Bind<bool>("WorldStats", "Destroyed", true,
+				"Player-built pieces removed, whatever the cause.");
+			worldStatsPickups = config.Bind<bool>("WorldStats", "Pickups", true,
+				"Items picked up from the ground (estimate, one per item object, not per unit of a stack).");
+			worldStatsPositions = config.Bind<bool>("WorldStats", "Positions", false,
+				"Sensitive: where each player is, including players hidden on the map.");
+			worldStatsEquipment = config.Bind<bool>("WorldStats", "Equipment", false,
+				"Sensitive: how many equipment slots each player has in use. Never what is in the bag.");
+			worldStatsSessions = config.Bind<bool>("WorldStats", "Sessions", false,
+				"Sensitive: each player's kills and deaths since connecting.");
+			worldStatsLocations = config.Bind<bool>("WorldStats", "Locations", false,
+				"Sensitive: coordinates of generated locations, including boss altars.");
+			worldStatsRegions = config.Bind<bool>("WorldStats", "Regions", false,
+				"Sensitive: number of players in each 100 m area, including players hidden on the map.");
+			worldStatsAdminsOnly = config.Bind<bool>("WorldStats", "AdminsOnly", true,
+				"Only admins may read the sensitive topics. Off: every connected player may read the ones that are switched on.");
+			worldStatsFlushSeconds = config.Bind<int>("WorldStats", "FlushSeconds", 3,
+				"Seconds between updates to subscribed games (2 to 60). Only changes are sent.");
+
 			deathLogEnabled = config.Bind<bool>("DeathLog", "Enabled", false,
 				"Write every player's death to <world>.deaths.log next to the world save, one JSON object per line, with the cause the server can tell: another player's or a creature's hit, a hit of the server's own objects (a falling tree, a ballista, ...), a fall, drowning, the edge of the world, burning or poison after a creature's hit, cold, lava. The player's game does not send the cause, so this is the server's reading of it. Needs a restart to switch on. See docs/DEATHLOG.md.");
 
