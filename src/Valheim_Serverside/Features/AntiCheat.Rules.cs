@@ -107,6 +107,19 @@ namespace Valheim_Serverside.Features
 				Hit(Rule.Fields, user, peer, zdo, info.name, "the game writes field overrides (HasFields) only for the console's spawn command given component fields", pos);
 				return;
 			}
+			if (ModeOf(Rule.Indestructible) != Mode.Off)
+			{
+				string tough = Tough(zdo);
+				if (tough != null)
+				{
+					Hit(Rule.Indestructible, user, peer, zdo, info.name, tough, pos);
+					return;
+				}
+			}
+			if (info.character && hash != s_playerPrefab)
+			{
+				Hit(Rule.Summon, user, peer, zdo, info.name, $"level {zdo.GetInt(ZDOVars.s_level, 1)}{(zdo.GetBool(ZDOVars.s_tamed) ? ", tame" : "")}{(born.hasFrom ? $", {Vector3.Distance(born.from, pos):0} m from the player" : "")}", pos);
+			}
 			if (zdo.GetInt(ZDOVars.s_cheated, 0) == 2)
 			{
 				// A creature carries the mark only if a cheating game spawned it. Anything else may carry it for a harmless reason (a piece built
@@ -141,6 +154,11 @@ namespace Valheim_Serverside.Features
 			if (info.item)
 			{
 				JudgeItem(zdo, peer, user, info, pos);
+				return;
+			}
+			if (info.buildable && info.piece && ModeOf(Rule.NoCreator) != Mode.Off && !Spawned(hash))
+			{
+				Hit(Rule.NoCreator, user, peer, zdo, info.name, "the game writes the builder into every piece it places", pos);
 			}
 		}
 

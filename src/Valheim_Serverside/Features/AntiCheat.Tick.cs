@@ -32,6 +32,7 @@ namespace Valheim_Serverside.Features
 			try
 			{
 				Characters();
+				Toughened();
 			}
 			catch (Exception e)
 			{
@@ -129,7 +130,8 @@ namespace Valheim_Serverside.Features
 			bool identity = ModeOf(Rule.Identity) != Mode.Off;
 			bool vitals = ModeOf(Rule.Vitals) != Mode.Off;
 			bool worn = ModeOf(Rule.CheatItem) != Mode.Off;
-			if (!fly && !teleport && !speed && !identity && !vitals && !worn)
+			bool ghost = ModeOf(Rule.Ghost) != Mode.Off;
+			if (!fly && !teleport && !speed && !identity && !vitals && !worn && !ghost)
 			{
 				return;
 			}
@@ -165,6 +167,10 @@ namespace Valheim_Serverside.Features
 				{
 					Worn(peer, character);
 				}
+				if (ghost)
+				{
+					Ghost(peer, character);
+				}
 				if (teleport || speed)
 				{
 					Moved(peer, character);
@@ -191,6 +197,7 @@ namespace Valheim_Serverside.Features
 				s_strikes.Remove(user);
 				s_adminAt.Remove(user);
 			}
+			PruneTraces();
 			foreach (long user in s_vitalLooks.Keys.Where(u => ZNet.instance.GetPeer(u) == null).ToList())
 			{
 				s_vitalLooks.Remove(user);

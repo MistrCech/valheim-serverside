@@ -74,6 +74,15 @@ namespace Valheim_Serverside.Features
 		- CheatItems: an item (of a kind that can be held or worn) in the hands, on the back or worn that nothing in the game gives (SwordCheat, the attacks of creatures), or dropped on the
 		  ground, where it is also taken away. The list is worked out from the game's own data at start and logged. An item that the server's game does
 		  not have at all, held or worn, goes under UnknownPrefabs.
+		The request rules (Off by default) read what a player's game asks the server to do or to pass on, and drop it:
+		- Requests: an RPC that only the server or an admin's console sends (moving another player, starting a raid, putting everyone to sleep), or that
+		  nothing in the game sends (SpawnObject).
+		- WorldKeys: a setting of the world (damage, drops, no map, free building) set or removed by a player's game.
+		The trace rules (Off by default) look at what cheat menus leave in the objects:
+		- NoCreator: a piece built with no builder written on it, which would pass every rule about building. Taken away.
+		- Indestructible: a piece with a hundred times the health it can have, or with a mark of a cheat menu. A new one is taken away, an old one put right.
+		- Summons, Ghost, Removals: a creature that a player's game made; a character that creatures cannot see; a living creature that a player's game
+		  had deleted. These have honest sources too and are meant for LogOnly.
 		Items also looks at a melee hit: its weapon quality (HitData.m_itemLevel) above the quality of the weapon in hand.
 		Only logged by default (LogOnly; set to On they act like the others): Burst (many pieces at once), Health (a piece with more
 		health than its prefab can have; a mod that makes pieces tougher does that too), Rotation (a piece turned in a way the build
@@ -112,7 +121,8 @@ namespace Valheim_Serverside.Features
 		{
 			UnknownPrefab, NotBuildable, Creator, Distance, Rate, Items, CheatCreature, CheatObject, Fly,
 			Wards, NoBuild, Biome, Dungeon, Cultivated, Burst, Health, Rotation, Fields, Teleport, Speed, Forged, Identity, Flood, Level,
-			Unhurt, Stamina, Damage, Skills, Vitals, CheatItem
+			Unhurt, Stamina, Damage, Skills, Vitals, CheatItem,
+			Request, WorldKey, NoCreator, Indestructible, Summon, Ghost, Removal
 		}
 
 		private static readonly string[] s_labels =
@@ -126,7 +136,9 @@ namespace Valheim_Serverside.Features
 			"an object with field overrides of an admin tool", "moved far in a moment with no portal", "moved faster than anything in the game",
 			"an object made under the name of another game", "a game that has no character of its own, or names another's", "a flood of objects", "a creature of a level the game never makes",
 			"a character that a lethal hit leaves at exactly 1 health, or that hits do not hurt", "attacks that use no stamina", "a hit stronger than anything in the game deals", "a skill level the character cannot have earned here",
-			"health, stamina or eitr that no food of the game gives", "an item that nothing in the game gives"
+			"health, stamina or eitr that no food of the game gives", "an item that nothing in the game gives",
+			"a request that only the server or an admin sends", "a change of the world's settings", "a piece with no builder written on it", "a piece made indestructible",
+			"a creature made by a player's game", "a character that creatures cannot see", "a living creature deleted"
 		};
 
 		// The names the settings and the documentation use.
@@ -134,7 +146,8 @@ namespace Valheim_Serverside.Features
 		{
 			"UnknownPrefabs", "NotBuildable", "Creator", "Distance", "Rate", "Items", "CheatMarks", "CheatMarksOther", "Fly",
 			"Wards", "NoBuild", "Biome", "Dungeon", "Cultivated", "Burst", "Health", "Rotation", "Fields", "Teleport", "Speed", "Forged", "Identity", "Flood", "Level",
-			"Unhurt", "Stamina", "Damage", "Skills", "Vitals", "CheatItems"
+			"Unhurt", "Stamina", "Damage", "Skills", "Vitals", "CheatItems",
+			"Requests", "WorldKeys", "NoCreator", "Indestructible", "Summons", "Ghost", "Removals"
 		};
 
 		private static Mode ModeOf(Rule rule)
@@ -170,6 +183,13 @@ namespace Valheim_Serverside.Features
 				case Rule.Skills: return Configuration.antiCheatSkills.Value;
 				case Rule.Vitals: return Configuration.antiCheatVitals.Value;
 				case Rule.CheatItem: return Configuration.antiCheatCheatItems.Value;
+				case Rule.Request: return Configuration.antiCheatRequests.Value;
+				case Rule.WorldKey: return Configuration.antiCheatWorldKeys.Value;
+				case Rule.NoCreator: return Configuration.antiCheatNoCreator.Value;
+				case Rule.Indestructible: return Configuration.antiCheatIndestructible.Value;
+				case Rule.Summon: return Configuration.antiCheatSummons.Value;
+				case Rule.Ghost: return Configuration.antiCheatGhost.Value;
+				case Rule.Removal: return Configuration.antiCheatRemovals.Value;
 				default: return Configuration.antiCheatRotation.Value;
 			}
 		}
@@ -178,7 +198,8 @@ namespace Valheim_Serverside.Features
 		private static bool Revertible(Rule rule)
 		{
 			return rule != Rule.Fly && rule != Rule.Burst && rule != Rule.Health && rule != Rule.Rotation && rule != Rule.Teleport && rule != Rule.Speed && rule != Rule.Flood
-				&& rule != Rule.Unhurt && rule != Rule.Stamina && rule != Rule.Damage && rule != Rule.Skills && rule != Rule.Vitals;
+				&& rule != Rule.Unhurt && rule != Rule.Stamina && rule != Rule.Damage && rule != Rule.Skills && rule != Rule.Vitals
+				&& rule != Rule.Request && rule != Rule.WorldKey && rule != Rule.Summon && rule != Rule.Ghost && rule != Rule.Removal;
 		}
 
 		// The rules whose answer depends on the state of the server a moment after the player's game decided (a ward switched on, the ground loaded,

@@ -51,14 +51,15 @@ namespace Valheim_Serverside.Features
 			queues nothing else), so the ones that another game or the server owns are what a modified game does.
 			So are the ones that no game owns -- the server takes what is near a player, so those are where nobody
 			is -- when they are out of the sender's sight, or a build the sender may not act on.
-			LogOnly counts them; On takes them out of the request.
+			LogOnly counts them; On takes them out of the request. With Claims On, a build that the sender may not act on
+			and does not own is taken out whatever this setting says.
 		*/
 		private static bool DestroyRequest(ZNetPeer peer, Header h, ZPackage pkg, out ZPackage replacement)
 		{
 			replacement = null;
 			Mode mode = Configuration.wardGuardDestroyRequests.Value;
 			bool log = Configuration.wardGuardDestroyLog.Value;
-			if (mode == Mode.Off && !log)
+			if (mode == Mode.Off && !log && Configuration.wardGuardClaims.Value != Mode.On)
 			{
 				return true;
 			}
@@ -79,6 +80,8 @@ namespace Valheim_Serverside.Features
 			}
 			List<ZDOID> keep = new List<ZDOID>(Math.Min(count, 4096));
 			int unowned = 0;
+			int barred = 0;
+			bool claims = Configuration.wardGuardClaims.Value == Mode.On;
 			List<ZDO> foreign = new List<ZDO>();
 			long sender = log ? PlayerId(peer) : 0L;
 			for (int i = 0; i < count; i++)
@@ -98,7 +101,14 @@ namespace Valheim_Serverside.Features
 					foreign.Add(zdo);
 					taken = mode == Mode.On;
 				}
-				else
+				// Claims does not let the sender's game take over a build that the sender may not act on; it cannot have it destroyed without owning it either.
+				if (claims && !taken && zdo != null && owner != peer.m_uid && NotTheirs(peer, zdo))
+				{
+					taken = true;
+					barred++;
+					Report(peer, zdo, null, "claim", "destroy without owning", true, zdo.GetLong(ZDOVars.s_creator, 0L));
+				}
+				if (!taken)
 				{
 					keep.Add(id);
 				}
@@ -116,25 +126,24 @@ namespace Valheim_Serverside.Features
 					}
 				}
 			}
-			if (mode == Mode.Off)
+			if (mode != Mode.Off)
 			{
-				return true;
+				if (!s_destroyTally.TryGetValue(peer.m_uid, out DestroyTally tally))
+				{
+					s_destroyTally[peer.m_uid] = tally = new DestroyTally { since = Time.time, name = Peers.CleanName(peer.m_playerName) };
+				}
+				tally.requests++;
+				tally.foreign += foreign.Count;
+				tally.unowned += unowned;
+				tally.cut += cut ? 1 : 0;
+				foreach (ZDO zdo in foreign)
+				{
+					string name = NameOf(zdo);
+					tally.prefabs[name] = tally.prefabs.TryGetValue(name, out int n) ? n + 1 : 1;
+				}
+				FlushTallies(mode);
 			}
-			if (!s_destroyTally.TryGetValue(peer.m_uid, out DestroyTally tally))
-			{
-				s_destroyTally[peer.m_uid] = tally = new DestroyTally { since = Time.time, name = Peers.CleanName(peer.m_playerName) };
-			}
-			tally.requests++;
-			tally.foreign += foreign.Count;
-			tally.unowned += unowned;
-			tally.cut += cut ? 1 : 0;
-			foreach (ZDO zdo in foreign)
-			{
-				string name = NameOf(zdo);
-				tally.prefabs[name] = tally.prefabs.TryGetValue(name, out int n) ? n + 1 : 1;
-			}
-			FlushTallies(mode);
-			if (mode != Mode.On || (foreign.Count == 0 && !cut))
+			if (barred == 0 && (mode != Mode.On || (foreign.Count == 0 && !cut)))
 			{
 				return true;
 			}

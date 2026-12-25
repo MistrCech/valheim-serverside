@@ -8,6 +8,21 @@
   the hands, on the back, worn, or dropped on the ground, where it is also taken away. The list is worked out from the game's own recipes,
   drops, chests, traders and so on, and logged at start. `CheatItemsAllowed` lets named items through. `anticheat scan` lists them too.
   See `docs/ANTICHEAT.md`.
+- Four `[AntiCheat]` rules (off by default) against what cheat menus ask the server or leave in the world:
+  - `Requests`: remote calls that in the unmodified game only the server or an admin sends, or nobody (moving another player, making an
+    object in everybody's game, starting a raid or the night's sleep). `On` drops the call.
+  - `WorldKeys`: a player's game that sets one of the world's settings (no map, no portals, free building, damage) or removes the progress
+    of the world. `On` refuses it. The keys that bosses, creatures and altars set are let through.
+  - `NoCreator`: a new piece without the builder's name, which every rule about building goes by. `On` takes it away.
+  - `Indestructible`: a piece with a health that is not a number or a hundred times what it can have, or with a mark known from cheat menus.
+    `On` takes a new one away; one that was there before gets its health back and stays. `anticheat scan` lists the ones in the world.
+- Three `[AntiCheat]` rules (off by default) that are meant for the log: `Summons` (a creature made by a player's game), `Ghost` (a character that
+  creatures cannot see) and `Removals` (a living creature that a player's game had destroyed while it was not running it).
+
+### Changed
+
+- `[WardGuard] Claims = On` also takes a build that the player may not act on, and whose owner their game is not, out of their request to destroy it,
+  whatever `DestroyRequests` is set to. Until now such a request went through with `DestroyRequests = LogOnly`.
 
 ### Fixed
 

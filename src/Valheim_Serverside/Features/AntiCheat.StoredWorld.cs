@@ -56,6 +56,11 @@ namespace Valheim_Serverside.Features
 						found.Add(new Found { id = zdo.m_uid, rule = Rule.NotBuildable, prefab = info.name, pos = pos, creator = creator, detail = info.piece ? "in no build table" : "not a piece, yet it has a creator" });
 						continue;
 					}
+					string tough = Tough(zdo);
+					if (tough != null)
+					{
+						found.Add(new Found { id = zdo.m_uid, rule = Rule.Indestructible, prefab = info.name, pos = pos, creator = creator, reportOnly = true, detail = tough });
+					}
 					if (info.container)
 					{
 						ChestInfo(zdo, info, creator, found);
