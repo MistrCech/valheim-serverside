@@ -69,6 +69,11 @@ namespace Valheim_Serverside.Features
 		  any other character is judged only on its GROWTH after the first level seen, never on that level (it may have come from another
 		  world). A character that brings its skills from another world looks like a cheat on a fresh account.
 		  After every finding of these rules the guard log gets a line "evidence:" with the last eight hits taken or dealt.
+		The character rules (Off by default) read the character that its own game writes, whether or not it ever hits or is hit:
+		- Vitals: health, stamina or eitr above VitalsFactor times the most that the base and the three best foods that can be eaten give, at two looks in a row.
+		- CheatItems: an item (of a kind that can be held or worn) in the hands, on the back or worn that nothing in the game gives (SwordCheat, the attacks of creatures), or dropped on the
+		  ground, where it is also taken away. The list is worked out from the game's own data at start and logged. An item that the server's game does
+		  not have at all, held or worn, goes under UnknownPrefabs.
 		Items also looks at a melee hit: its weapon quality (HitData.m_itemLevel) above the quality of the weapon in hand.
 		Only logged by default (LogOnly; set to On they act like the others): Burst (many pieces at once), Health (a piece with more
 		health than its prefab can have; a mod that makes pieces tougher does that too), Rotation (a piece turned in a way the build
@@ -107,7 +112,7 @@ namespace Valheim_Serverside.Features
 		{
 			UnknownPrefab, NotBuildable, Creator, Distance, Rate, Items, CheatCreature, CheatObject, Fly,
 			Wards, NoBuild, Biome, Dungeon, Cultivated, Burst, Health, Rotation, Fields, Teleport, Speed, Forged, Identity, Flood, Level,
-			Unhurt, Stamina, Damage, Skills
+			Unhurt, Stamina, Damage, Skills, Vitals, CheatItem
 		}
 
 		private static readonly string[] s_labels =
@@ -120,7 +125,8 @@ namespace Valheim_Serverside.Features
 			"a piece with more health than it can have", "a piece turned in a way the build mode does not offer",
 			"an object with field overrides of an admin tool", "moved far in a moment with no portal", "moved faster than anything in the game",
 			"an object made under the name of another game", "a game that has no character of its own, or names another's", "a flood of objects", "a creature of a level the game never makes",
-			"a character that a lethal hit leaves at exactly 1 health, or that hits do not hurt", "attacks that use no stamina", "a hit stronger than anything in the game deals", "a skill level the character cannot have earned here"
+			"a character that a lethal hit leaves at exactly 1 health, or that hits do not hurt", "attacks that use no stamina", "a hit stronger than anything in the game deals", "a skill level the character cannot have earned here",
+			"health, stamina or eitr that no food of the game gives", "an item that nothing in the game gives"
 		};
 
 		// The names the settings and the documentation use.
@@ -128,7 +134,7 @@ namespace Valheim_Serverside.Features
 		{
 			"UnknownPrefabs", "NotBuildable", "Creator", "Distance", "Rate", "Items", "CheatMarks", "CheatMarksOther", "Fly",
 			"Wards", "NoBuild", "Biome", "Dungeon", "Cultivated", "Burst", "Health", "Rotation", "Fields", "Teleport", "Speed", "Forged", "Identity", "Flood", "Level",
-			"Unhurt", "Stamina", "Damage", "Skills"
+			"Unhurt", "Stamina", "Damage", "Skills", "Vitals", "CheatItems"
 		};
 
 		private static Mode ModeOf(Rule rule)
@@ -162,6 +168,8 @@ namespace Valheim_Serverside.Features
 				case Rule.Stamina: return Configuration.antiCheatStamina.Value;
 				case Rule.Damage: return Configuration.antiCheatDamage.Value;
 				case Rule.Skills: return Configuration.antiCheatSkills.Value;
+				case Rule.Vitals: return Configuration.antiCheatVitals.Value;
+				case Rule.CheatItem: return Configuration.antiCheatCheatItems.Value;
 				default: return Configuration.antiCheatRotation.Value;
 			}
 		}
@@ -170,7 +178,7 @@ namespace Valheim_Serverside.Features
 		private static bool Revertible(Rule rule)
 		{
 			return rule != Rule.Fly && rule != Rule.Burst && rule != Rule.Health && rule != Rule.Rotation && rule != Rule.Teleport && rule != Rule.Speed && rule != Rule.Flood
-				&& rule != Rule.Unhurt && rule != Rule.Stamina && rule != Rule.Damage && rule != Rule.Skills;
+				&& rule != Rule.Unhurt && rule != Rule.Stamina && rule != Rule.Damage && rule != Rule.Skills && rule != Rule.Vitals;
 		}
 
 		// The rules whose answer depends on the state of the server a moment after the player's game decided (a ward switched on, the ground loaded,

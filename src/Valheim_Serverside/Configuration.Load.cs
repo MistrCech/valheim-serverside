@@ -370,6 +370,15 @@ namespace PluginConfiguration
 					new AcceptableValueRange<float>(0f, 1000000f)));
 			antiCheatSkills = config.Bind("AntiCheat", "Skills", Valheim_Serverside.Features.AntiCheat.Mode.Off,
 				"A skill level that the character cannot have earned here. The server keeps, per character, the first level it saw of each weapon skill (zero for a new, fresh character, as the item ledger counts it) and how much experience the hits it sent since were worth; the level a hit carries (less the most any status effect adds) must be reachable from there with SkillGainFactor times that experience plus SkillAllowance. A character that brings its skills from another world looks like a cheat on a fresh account: use LogOnly if you let those in. Only Swords, Knives, Clubs, Polearms, Spears, Axes, Bows, Crossbows, Unarmed, Pickaxes, WoodCutting and ElementalMagic are tracked. An account that was not fresh when it was opened is judged on its growth only. Kept in <world>.skills.txt next to the world; uses the item ledger's GraceHours for deciding who is new. Off by default. Off, LogOnly or On.");
+			antiCheatVitals = config.Bind("AntiCheat", "Vitals", Valheim_Serverside.Features.AntiCheat.Mode.Off,
+				"A character with more health, stamina or eitr than the game can give (mods and trainers that set them). The game gives a base and what three foods add; the server works the most out from the game's own foods (logged at start as \"Vitals bounds\") and allows VitalsFactor times that. Must be so at two looks in a row, two seconds apart. Off by default. Off, LogOnly or On.");
+			antiCheatVitalsFactor = config.Bind("AntiCheat", "VitalsFactor", 1.5f,
+				new ConfigDescription("How many times the most that the game's three best foods give is let through under the Vitals rule. Raise it on a server whose players use mods that give characters more.",
+					new AcceptableValueRange<float>(1f, 1000f)));
+			antiCheatCheatItems = config.Bind("AntiCheat", "CheatItems", Valheim_Serverside.Features.AntiCheat.Mode.Off,
+				"An item that nothing in the game gives a player (SwordCheat, the attacks of creatures, which are items too), in the hands, on the back, worn, or dropped on the ground (there it is also taken away). The server works the list out from the game's own recipes, drops, chests, traders and so on, and logs it at start (\"CheatItems\"). With this on, a held or worn item that the server's game does not have at all counts under UnknownPrefabs. Off by default. Off, LogOnly or On.");
+			antiCheatCheatItemsAllowed = config.Bind("AntiCheat", "CheatItemsAllowed", "",
+				"Prefab names, separated by commas, that CheatItems lets through (prizes an admin hands out).");
 			antiCheatSkillGainFactor = config.Bind("AntiCheat", "SkillGainFactor", 3f,
 				new ConfigDescription("How many times the counted experience a character may have earned (the server counts every hit, a swing that hits several targets raises a skill once; the world's skill gain rate is included; a character gets experience for things the server does not see).",
 					new AcceptableValueRange<float>(1f, 1000f)));

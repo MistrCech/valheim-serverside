@@ -1,3 +1,20 @@
+## [1.42.0] - unreleased
+
+### Added
+
+- `[AntiCheat] Vitals` (off by default): a character with more health, stamina or eitr than the game can give. The server works the
+  most out from the game's own foods (those that can be eaten) and allows `VitalsFactor` (1.5) times that; it must be so at two looks in a row, two seconds apart.
+- `[AntiCheat] CheatItems` (off by default): an item to hold or wear that nothing in the game gives a player (`SwordCheat`, the attacks of creatures) in
+  the hands, on the back, worn, or dropped on the ground, where it is also taken away. The list is worked out from the game's own recipes,
+  drops, chests, traders and so on, and logged at start. `CheatItemsAllowed` lets named items through. `anticheat scan` lists them too.
+  See `docs/ANTICHEAT.md`.
+
+### Fixed
+
+- `[ItemLedger]`: the account of a new character was sometimes opened as "unknown" when its game sent something in the first seconds,
+  before the character guard could tell that the character was new, and `KickMinutes` then never applied to it. It is now counted
+  exactly from zero as soon as the guard finds the character new and fresh.
+
 ## [1.41.1] - 2026-12-21
 
 ### Fixed

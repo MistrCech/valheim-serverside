@@ -122,6 +122,11 @@ namespace Valheim_Serverside.Features
 			{
 				return;
 			}
+			if (Unobtainable(hash))
+			{
+				found.Add(new Found { id = zdo.m_uid, rule = Rule.CheatItem, prefab = info.name, pos = zdo.GetPosition(), creator = 0L, detail = "lies on the ground; nothing in the game gives it" });
+				return;
+			}
 			ReadDrop(zdo, out int stack, out int quality, out float durability, out bool cheated);
 			string wrong = TooMuch(info, stack, quality, durability);
 			if (wrong != null)
@@ -155,6 +160,11 @@ namespace Valheim_Serverside.Features
 					if (content == null || !content.item)
 					{
 						continue;
+					}
+					if (Unobtainable(hash))
+					{
+						found.Add(new Found { id = zdo.m_uid, rule = Rule.CheatItem, prefab = info.name, pos = zdo.GetPosition(), creator = creator, reportOnly = true, detail = $"holds {content.name}, which nothing in the game gives" });
+						return;
 					}
 					string wrong = TooMuch(content, item.m_stack, item.m_quality, item.m_durability);
 					if (wrong != null)

@@ -51,6 +51,26 @@ namespace Valheim_Serverside.Features
 			return account;
 		}
 
+		// How long after its account was opened a character can still turn out to be new: the guard decides within half a minute of the spawn.
+		private const double UndecidedMinutes = 2.0;
+
+		/*
+			The character guard has just found a character new and fresh. Its account may have been opened before that, by the first thing its game
+			sent (a stone picked up in the first seconds), when nobody could say yet what the character was: such an account was taken for one of a
+			character that carries something unknown, and stayed so until its first death. It is exact from zero after all.
+		*/
+		internal static void FoundFresh(long id)
+		{
+			if (Configuration.itemLedgerMode.Value == Mode.Off || !s_accounts.TryGetValue(id, out Account account) || account.exact || InGrace()
+				|| (DateTime.UtcNow - account.since).TotalMinutes > UndecidedMinutes)
+			{
+				return;
+			}
+			account.exact = true;
+			GuardLog.Write($"{account.name} ({id}): account is exact from zero after all (the character is new and fresh)");
+			MarkDirty();
+		}
+
 		private static int Have(Account account, string item)
 		{
 			return account.balance.TryGetValue(item, out int n) ? n : 0;

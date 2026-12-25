@@ -316,6 +316,11 @@ namespace Valheim_Serverside.Features
 
 		private static void JudgeItem(ZDO zdo, ZNetPeer peer, long user, Info info, Vector3 pos)
 		{
+			if (ModeOf(Rule.CheatItem) != Mode.Off && Unobtainable(info.name.GetStableHashCode()))
+			{
+				Hit(Rule.CheatItem, user, peer, zdo, info.name, "dropped on the ground; no recipe, drop, chest, trader or anything else in the game gives it", pos);
+				return;
+			}
 			if (ModeOf(Rule.Items) == Mode.Off)
 			{
 				return;

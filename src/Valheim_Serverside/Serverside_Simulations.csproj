@@ -168,6 +168,7 @@
     <Compile Include="Features\AntiCheat.Combat.cs" />
     <Compile Include="Features\AntiCheat.CombatBounds.cs" />
     <Compile Include="Features\AntiCheat.Hits.cs" />
+    <Compile Include="Features\AntiCheat.Impossible.cs" />
     <Compile Include="Features\AntiCheat.Skills.cs" />
     <Compile Include="Features\AntiCheat.StoredWorld.cs" />
     <Compile Include="Features\LogFormat.cs" />

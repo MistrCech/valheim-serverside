@@ -185,6 +185,10 @@ namespace PluginConfiguration
 		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatSkills;
 		public static ConfigEntry<float> antiCheatSkillGainFactor;
 		public static ConfigEntry<float> antiCheatSkillAllowance;
+		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatVitals;
+		public static ConfigEntry<float> antiCheatVitalsFactor;
+		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatCheatItems;
+		public static ConfigEntry<string> antiCheatCheatItemsAllowed;
 
 		public static ConfigEntry<bool> guardianStonesEnabled;
 		public static ConfigEntry<bool> welcomeEnabled;

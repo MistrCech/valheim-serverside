@@ -127,7 +127,9 @@ namespace Valheim_Serverside.Features
 			bool teleport = ModeOf(Rule.Teleport) != Mode.Off;
 			bool speed = ModeOf(Rule.Speed) != Mode.Off;
 			bool identity = ModeOf(Rule.Identity) != Mode.Off;
-			if (!fly && !teleport && !speed && !identity)
+			bool vitals = ModeOf(Rule.Vitals) != Mode.Off;
+			bool worn = ModeOf(Rule.CheatItem) != Mode.Off;
+			if (!fly && !teleport && !speed && !identity && !vitals && !worn)
 			{
 				return;
 			}
@@ -155,6 +157,14 @@ namespace Valheim_Serverside.Features
 				{
 					Hit(Rule.Fly, peer.m_uid, peer, null, "Player", "the debug fly of the game is switched on", character.GetPosition());
 				}
+				if (vitals)
+				{
+					Vitals(peer, character);
+				}
+				if (worn)
+				{
+					Worn(peer, character);
+				}
 				if (teleport || speed)
 				{
 					Moved(peer, character);
@@ -180,6 +190,10 @@ namespace Valheim_Serverside.Features
 				s_tracks.Remove(user);
 				s_strikes.Remove(user);
 				s_adminAt.Remove(user);
+			}
+			foreach (long user in s_vitalLooks.Keys.Where(u => ZNet.instance.GetPeer(u) == null).ToList())
+			{
+				s_vitalLooks.Remove(user);
 			}
 			foreach (long user in s_adminAt.Keys.Where(u => ZNet.instance.GetPeer(u) == null).ToList())
 			{

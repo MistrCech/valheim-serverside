@@ -207,6 +207,10 @@ namespace Valheim_Serverside.Features
 			if (reasons.Count == 0 || Configuration.characterGuardNewCharacters.Value == NewCharacterPolicy.Allow)
 			{
 				Remember(id, name, account, reasons.Count == 0 ? "new and fresh" : "new, allowed with progress", now);
+				if (reasons.Count == 0)
+				{
+					ItemLedger.FoundFresh(id);
+				}
 				ScheduleWelcome(session);
 				if (reasons.Count > 0)
 				{
