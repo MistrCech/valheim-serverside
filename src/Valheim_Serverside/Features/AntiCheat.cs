@@ -83,6 +83,7 @@ namespace Valheim_Serverside.Features
 		The trace rules (Off by default) look at what cheat menus leave in the objects:
 		- NoCreator: a piece built with no builder written on it, which would pass every rule about building. Taken away.
 		- Indestructible: a piece with a hundred times the health it can have, or with a mark of a cheat menu. A new one is taken away, an old one put right.
+		- WorldLevel, Hits, Dodge, Armor, Altered: values that no game makes, in items, hits, rolls, armour and living creatures (AntiCheat.Values.cs).
 		- Summons, Ghost, Removals: a creature that a player's game made; a character that creatures cannot see; a living creature that a player's game
 		  had deleted. These have honest sources too and are meant for LogOnly.
 		Items also looks at a melee hit: its weapon quality (HitData.m_itemLevel) above the quality of the weapon in hand.
@@ -124,7 +125,8 @@ namespace Valheim_Serverside.Features
 			UnknownPrefab, NotBuildable, Creator, Distance, Rate, Items, CheatCreature, CheatObject, Fly,
 			Wards, NoBuild, Biome, Dungeon, Cultivated, Burst, Health, Rotation, Fields, Teleport, Speed, Forged, Identity, Flood, Level,
 			Unhurt, Stamina, Damage, Skills, Vitals, CheatItem,
-			Request, WorldKey, NoCreator, Indestructible, Summon, Ghost, Removal, Quality
+			Request, WorldKey, NoCreator, Indestructible, Summon, Ghost, Removal, Quality,
+			WorldLevel, Hits, Dodge, Armor, Altered
 		}
 
 		private static readonly string[] s_labels =
@@ -141,7 +143,9 @@ namespace Valheim_Serverside.Features
 			"health, stamina or eitr that no food of the game gives", "an item that nothing in the game gives",
 			"a request that only the server or an admin sends", "a change of the world's settings", "a piece with no builder written on it", "a piece made indestructible",
 			"a creature made by a player's game", "a character that creatures cannot see", "a living creature deleted",
-			"an item of a quality that nobody reaches"
+			"an item of a quality that nobody reaches",
+			"an item of a world level that nothing gives", "a hit that nothing in the game sends", "a character that never stops dodging", "hits that take less than any armour lets them",
+			"a creature changed in a way the game never does"
 		};
 
 		// The names the settings and the documentation use.
@@ -150,7 +154,8 @@ namespace Valheim_Serverside.Features
 			"UnknownPrefabs", "NotBuildable", "Creator", "Distance", "Rate", "Items", "CheatMarks", "CheatMarksOther", "Fly",
 			"Wards", "NoBuild", "Biome", "Dungeon", "Cultivated", "Burst", "Health", "Rotation", "Fields", "Teleport", "Speed", "Forged", "Identity", "Flood", "Level",
 			"Unhurt", "Stamina", "Damage", "Skills", "Vitals", "CheatItems",
-			"Requests", "WorldKeys", "NoCreator", "Indestructible", "Summons", "Ghost", "Removals", "Quality"
+			"Requests", "WorldKeys", "NoCreator", "Indestructible", "Summons", "Ghost", "Removals", "Quality",
+			"WorldLevel", "Hits", "Dodge", "Armor", "Altered"
 		};
 
 		private static Mode ModeOf(Rule rule)
@@ -194,6 +199,11 @@ namespace Valheim_Serverside.Features
 				case Rule.Ghost: return Configuration.antiCheatGhost.Value;
 				case Rule.Removal: return Configuration.antiCheatRemovals.Value;
 				case Rule.Quality: return Configuration.antiCheatQuality.Value;
+				case Rule.WorldLevel: return Configuration.antiCheatWorldLevel.Value;
+				case Rule.Hits: return Configuration.antiCheatHits.Value;
+				case Rule.Dodge: return Configuration.antiCheatDodge.Value;
+				case Rule.Armor: return Configuration.antiCheatArmor.Value;
+				case Rule.Altered: return Configuration.antiCheatAltered.Value;
 				default: return Configuration.antiCheatRotation.Value;
 			}
 		}
@@ -203,7 +213,8 @@ namespace Valheim_Serverside.Features
 		{
 			return rule != Rule.Fly && rule != Rule.Burst && rule != Rule.Health && rule != Rule.Rotation && rule != Rule.Teleport && rule != Rule.Speed && rule != Rule.Flood
 				&& rule != Rule.Unhurt && rule != Rule.Stamina && rule != Rule.Damage && rule != Rule.Skills && rule != Rule.Vitals
-				&& rule != Rule.Request && rule != Rule.WorldKey && rule != Rule.Summon && rule != Rule.Ghost && rule != Rule.Removal;
+				&& rule != Rule.Request && rule != Rule.WorldKey && rule != Rule.Summon && rule != Rule.Ghost && rule != Rule.Removal
+				&& rule != Rule.Hits && rule != Rule.Dodge && rule != Rule.Armor;
 		}
 
 		// The rules whose answer depends on the state of the server a moment after the player's game decided (a ward switched on, the ground loaded,
@@ -212,7 +223,7 @@ namespace Valheim_Serverside.Features
 		private static bool Soft(Rule rule)
 		{
 			return rule == Rule.Wards || rule == Rule.NoBuild || rule == Rule.Biome || rule == Rule.Dungeon || rule == Rule.Distance || rule == Rule.Identity || rule == Rule.Cultivated
-				|| rule == Rule.Unhurt || rule == Rule.Stamina;
+				|| rule == Rule.Unhurt || rule == Rule.Stamina || rule == Rule.Dodge || rule == Rule.Armor;
 		}
 
 		// A moment for the rest of an object's data to come before it is judged: the game sends an object and, a frame later, what it

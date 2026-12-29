@@ -171,6 +171,7 @@
     <Compile Include="Features\AntiCheat.Impossible.cs" />
     <Compile Include="Features\AntiCheat.Requests.cs" />
     <Compile Include="Features\AntiCheat.Traces.cs" />
+    <Compile Include="Features\AntiCheat.Values.cs" />
     <Compile Include="Features\AntiCheat.Skills.cs" />
     <Compile Include="Features\AntiCheat.StoredWorld.cs" />
     <Compile Include="Features\LogFormat.cs" />

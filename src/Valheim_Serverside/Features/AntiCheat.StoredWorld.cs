@@ -132,7 +132,7 @@ namespace Valheim_Serverside.Features
 				found.Add(new Found { id = zdo.m_uid, rule = Rule.CheatItem, prefab = info.name, pos = zdo.GetPosition(), creator = 0L, detail = "lies on the ground; nothing in the game gives it" });
 				return;
 			}
-			ReadDrop(zdo, out int stack, out int quality, out float durability, out bool cheated);
+			ReadDrop(zdo, out int stack, out int quality, out float durability, out bool cheated, out _);
 			string wrong = TooMuch(info, stack, quality, durability);
 			if (wrong != null)
 			{

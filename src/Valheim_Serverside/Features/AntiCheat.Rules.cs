@@ -173,6 +173,10 @@ namespace Valheim_Serverside.Features
 					return;
 				}
 			}
+			if (hash == s_tombstonePrefab)
+			{
+				Grave(zdo, peer, user, info, pos);
+			}
 			if (info.character && hash != s_playerPrefab)
 			{
 				Hit(Rule.Summon, user, peer, zdo, info.name, $"level {zdo.GetInt(ZDOVars.s_level, 1)}{(zdo.GetBool(ZDOVars.s_tamed) ? ", tame" : "")}{(born.hasFrom ? $", {Vector3.Distance(born.from, pos):0} m from the player" : "")}", pos);

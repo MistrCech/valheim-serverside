@@ -192,6 +192,14 @@ namespace PluginConfiguration
 		public static ConfigEntry<string> antiCheatCheatItemsAllowed;
 		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatQuality;
 		public static ConfigEntry<int> antiCheatQualityOver;
+		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatWorldLevel;
+		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatHits;
+		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatDodge;
+		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatArmor;
+		public static ConfigEntry<int> antiCheatMaxWorldLevel;
+		public static ConfigEntry<float> antiCheatDodgeSeconds;
+		public static ConfigEntry<int> antiCheatArmorHits;
+		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatAltered;
 		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatRequests;
 		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatWorldKeys;
 		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatNoCreator;

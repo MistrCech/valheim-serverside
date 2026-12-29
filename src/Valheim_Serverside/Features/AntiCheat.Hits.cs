@@ -33,7 +33,7 @@ namespace Valheim_Serverside.Features
 			}
 			float now = Time.time;
 			List<string> lines;
-			if (rule == Rule.Unhurt)
+			if (rule == Rule.Unhurt || rule == Rule.Armor)
 			{
 				lines = f.taken.Reverse().Take(EvidenceShown).Reverse().Select(t => $"-{now - t.at:0.0}s {t.attacker} raw {t.raw:0} expected {t.expected:0} health {t.before:0.###}>{(t.after < 0f ? "?" : t.after.ToString("0.###"))}{(t.blocked ? " blocking" : "")}{(t.dodging ? " dodging" : "")}").ToList();
 			}
@@ -65,7 +65,7 @@ namespace Valheim_Serverside.Features
 		{
 			static void Prefix(Character __instance, HitData hit)
 			{
-				if (hit == null || !(__instance is Player) || !Configuration.antiCheatEnabled.Value || ModeOf(Rule.Unhurt) == Mode.Off)
+				if (hit == null || !(__instance is Player) || !Configuration.antiCheatEnabled.Value || (ModeOf(Rule.Unhurt) == Mode.Off && ModeOf(Rule.Armor) == Mode.Off))
 				{
 					return;
 				}
@@ -126,14 +126,15 @@ namespace Valheim_Serverside.Features
 					scale = Game.m_enemyDamageRate;
 				}
 			}
-			float armor = ArmorUpper(zdo);
+			float armor = ArmorUpper(zdo), most = ModeOf(Rule.Armor) != Mode.Off ? ArmorUpper(zdo, Configuration.antiCheatQualityOver.Value) : armor;
 			HitData.DamageTypes d = hit.m_damage;
-			float expected = 0f;
+			float expected = 0f, least = 0f;
 			foreach (float part in new[] { d.m_blunt, d.m_slash, d.m_pierce })
 			{
 				if (part > 0f)
 				{
 					expected += HitData.DamageTypes.ApplyArmor(part * scale, armor);
+					least += HitData.DamageTypes.ApplyArmor(part * scale, most);
 				}
 			}
 			expected *= 0.25f;
@@ -146,7 +147,7 @@ namespace Valheim_Serverside.Features
 			Remember(f.taken, taken);
 			f.pending.Add(new Pending
 			{
-				at = taken.at, revision = zdo.DataRevision, before = before, max = max, raw = taken.raw, expected = expected, blocked = taken.blocked, dodging = taken.dodging, entry = taken,
+				at = taken.at, revision = zdo.DataRevision, before = before, max = max, raw = taken.raw, expected = expected, least = least * 0.25f, blocked = taken.blocked, dodging = taken.dodging, entry = taken,
 			});
 			if (f.pending.Count > MaxPending)
 			{
@@ -166,7 +167,7 @@ namespace Valheim_Serverside.Features
 				}
 				ZNetPeer peer = ZNet.instance.GetPeer(f.user);
 				ZDO character = Peers.Character(peer);
-				if (peer == null || character == null || ModeOf(Rule.Unhurt) == Mode.Off)
+				if (peer == null || character == null || (ModeOf(Rule.Unhurt) == Mode.Off && ModeOf(Rule.Armor) == Mode.Off))
 				{
 					f.pending.Clear();
 					continue;
@@ -205,6 +206,11 @@ namespace Valheim_Serverside.Features
 			float health = character.GetFloat(ZDOVars.s_health, p.max);
 			bool dead = character.GetBool(ZDOVars.s_dead);
 			p.entry.after = health;
+			Armored(f, peer, character, p, health, dead);
+			if (ModeOf(Rule.Unhurt) == Mode.Off)
+			{
+				return;
+			}
 			// A lethal hit that left exactly 1.0: the game's god mode clamps to it, an honest health never lands on it.
 			if (!dead && Mathf.Abs(health - 1f) < 0.0005f && p.before > 1.5f && p.raw >= p.before - 1f)
 			{
@@ -253,7 +259,7 @@ namespace Valheim_Serverside.Features
 				{
 					return true;
 				}
-				if (pkg == null || !Configuration.antiCheatEnabled.Value || !(CombatOn() || ModeOf(Rule.Items) != Mode.Off) || ZNet.instance == null || !ZNet.instance.IsServer())
+				if (pkg == null || !Configuration.antiCheatEnabled.Value || !(CombatOn() || ModeOf(Rule.Items) != Mode.Off || ModeOf(Rule.WorldLevel) != Mode.Off) || ZNet.instance == null || !ZNet.instance.IsServer())
 				{
 					return true;
 				}
@@ -307,6 +313,10 @@ namespace Valheim_Serverside.Features
 			}
 			HitData hit = new HitData();
 			hit.Deserialize(ref parameters);
+			if (!HitAllowed(peer, character, target, hit))
+			{
+				return false;
+			}
 			// Only a player's own hit: what is sent in the name of a creature, or of another player, is not about this player's game.
 			if (hit.m_attacker.IsNone() || hit.m_attacker != peer.m_characterID)
 			{

@@ -22,7 +22,8 @@ namespace Valheim_Serverside.Features
 
 		private static bool CombatOn()
 		{
-			return ModeOf(Rule.Unhurt) != Mode.Off || ModeOf(Rule.Stamina) != Mode.Off || ModeOf(Rule.Damage) != Mode.Off || ModeOf(Rule.Skills) != Mode.Off;
+			return ModeOf(Rule.Unhurt) != Mode.Off || ModeOf(Rule.Stamina) != Mode.Off || ModeOf(Rule.Damage) != Mode.Off || ModeOf(Rule.Skills) != Mode.Off
+				|| ModeOf(Rule.Hits) != Mode.Off || ModeOf(Rule.Armor) != Mode.Off;
 		}
 
 		private static readonly int s_rpcDamage = "RPC_Damage".GetStableHashCode();
@@ -63,6 +64,7 @@ namespace Valheim_Serverside.Features
 			public float max;
 			public float raw;
 			public float expected;
+			public float least;
 			public bool blocked;
 			public bool dodging;
 			public Taken entry;
@@ -82,6 +84,7 @@ namespace Valheim_Serverside.Features
 			public readonly List<Pending> pending = new List<Pending>();
 			public int streak;
 			public float streakTotal;
+			public readonly Queue<KeyValuePair<float, float>> armored = new Queue<KeyValuePair<float, float>>();
 			public readonly List<float> clamps = new List<float>();
 			public readonly List<Beat> attacks = new List<Beat>();
 			public readonly List<Beat> ticks = new List<Beat>();

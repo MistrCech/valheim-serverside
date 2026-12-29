@@ -489,7 +489,7 @@ namespace Valheim_Serverside.Features
 
 		private static void CombatTick()
 		{
-			if (ModeOf(Rule.Unhurt) != Mode.Off)
+			if (ModeOf(Rule.Unhurt) != Mode.Off || ModeOf(Rule.Armor) != Mode.Off)
 			{
 				CombatBounds();
 				JudgeTaken();

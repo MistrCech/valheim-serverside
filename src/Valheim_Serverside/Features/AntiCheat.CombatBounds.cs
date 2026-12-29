@@ -370,8 +370,8 @@ namespace Valheim_Serverside.Features
 			return null;
 		}
 
-		// The most armour the character could be wearing: each worn piece at its largest quality, and what the effects can add, with a quarter over.
-		private static float ArmorUpper(ZDO character)
+		// The most armour the character could be wearing: each worn piece at its largest quality (and `over` steps past it), and what the effects can add, with a quarter over.
+		private static float ArmorUpper(ZDO character, int over = 0)
 		{
 			float armor = 0f;
 			float world = Mathf.Max(0f, Game.m_worldLevel) * (Game.instance != null ? Game.instance.m_worldLevelGearBaseAC : 38);
@@ -380,7 +380,7 @@ namespace Valheim_Serverside.Features
 				ItemDrop.ItemData.SharedData shared = SharedOf(character.GetInt(slot, 0));
 				if (shared != null)
 				{
-					armor += shared.m_armor + shared.m_armorPerLevel * Mathf.Max(0, shared.m_maxQuality - 1) + world;
+					armor += shared.m_armor + shared.m_armorPerLevel * Mathf.Max(0, shared.m_maxQuality - 1 + over) + world;
 				}
 			}
 			return (armor + s_armorAdd) * s_armorMultiplier * 1.25f;

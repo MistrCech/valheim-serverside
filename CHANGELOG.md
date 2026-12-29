@@ -1,3 +1,26 @@
+## [1.44.0] - unreleased
+
+### Added
+
+- `[AntiCheat] WorldLevel` (off by default): an item whose world level is above `MaxWorldLevel` (10, the game's own ceiling): dropped on the ground (there
+  it is also taken away), in a new grave, or the weapon of a hit. The level is a number in the character's own save, and each one is worth 38 armour
+  and 120 damage.
+- `[AntiCheat] Hits` (off by default): a hit with a value that nothing in the game sends: a damage part that is negative or not a number, a larger bonus
+  from behind, stagger multiplier or tool tier than any item has, a hit past another player's PvP setting or in the name of another player's character, and a
+  hit with no attacker (or a creature's) that is stronger than anything in the game deals.
+- `[AntiCheat] Dodge` (off by default): a character that is untouchable, as in a roll, for `DodgeSeconds` (10) without a gap.
+- `[AntiCheat] Armor` (off by default, meant for LogOnly): `ArmorHits` (40) hits in a row that together took less than a quarter of the least they can take with
+  the best armour the character could be wearing.
+- `[AntiCheat] Altered` (off by default): a creature that already lives and that a player's game gives another level (stars), or makes tame before its taming
+  time can have run out. With On the creature is put back as it was.
+
+### Changed
+
+- `[AntiCheat] Quality` and `CheatItems` also look through a new grave, the one place where the numbers of a helmet, a chest piece and leggings are
+  seen. The grave and what is in it stay.
+- `[AntiCheat] Requests` also covers requests about another player's character (moving it, changing its health, declaring it dead) and about taming a
+  creature that the sender's game does not run.
+
 ## [1.43.0] - 2026-12-29
 
 ### Added

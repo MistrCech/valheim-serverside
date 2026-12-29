@@ -386,6 +386,25 @@ namespace PluginConfiguration
 			antiCheatQualityOver = config.Bind("AntiCheat", "QualityOver", 20,
 				new ConfigDescription("How many steps past the top of its recipe the quality of an item may be under the Quality rule. The upgrade station goes past the top one step at a time, each dearer than the last, and may break the item.",
 					new AcceptableValueRange<int>(0, 1000)));
+			antiCheatWorldLevel = config.Bind("AntiCheat", "WorldLevel", Valheim_Serverside.Features.AntiCheat.Mode.Off,
+				"An item whose world level (New Game+) is above MaxWorldLevel: dropped on the ground (there it is also taken away), in a new grave, or the weapon of a hit (with On the hit is dropped). The level is a number in the character's own save, and each one is worth 38 armour and 120 damage. Off by default. Off, LogOnly or On.");
+			antiCheatMaxWorldLevel = config.Bind("AntiCheat", "MaxWorldLevel", 10,
+				new ConfigDescription("The highest world level of an item that is let through under the WorldLevel rule; the level of this world is always let through. 10 is the most a world can have in the game. On a server where characters come with nothing from other worlds, 0 fits.",
+					new AcceptableValueRange<int>(0, 255)));
+			antiCheatHits = config.Bind("AntiCheat", "Hits", Valheim_Serverside.Features.AntiCheat.Mode.Off,
+				"A hit from a player's game with a value that nothing in the game sends: a negative damage part or one that is not a number, a larger bonus from behind, stagger multiplier or tool tier than any item has, a hit past another player's PvP setting, a hit in the name of another player's character, or a hit with no attacker (or a creature's) on a creature, a player or a building that is stronger than anything in the game deals. The bounds are logged at the first hit (\"Hits bounds\"). With On the hit is dropped. Off by default. Off, LogOnly or On.");
+			antiCheatDodge = config.Bind("AntiCheat", "Dodge", Valheim_Serverside.Features.AntiCheat.Mode.Off,
+				"A character that is untouchable, as in a roll, for DodgeSeconds without a gap. Off by default. Off, LogOnly or On.");
+			antiCheatDodgeSeconds = config.Bind("AntiCheat", "DodgeSeconds", 10f,
+				new ConfigDescription("How long without a gap a character may be untouchable under the Dodge rule. A roll lasts about a second, and there is a gap between two.",
+					new AcceptableValueRange<float>(3f, 120f)));
+			antiCheatArmor = config.Bind("AntiCheat", "Armor", Valheim_Serverside.Features.AntiCheat.Mode.Off,
+				"A character whose armour cannot be real: ArmorHits hits of creatures in a row that together took less than a quarter of the least they can take, whatever the character wears (each piece QualityOver steps past its recipe, every effect on armour, the strongest resistance). The numbers of worn armour are never sent, so the effect is all the server sees. Meant for LogOnly. Off by default. Off, LogOnly or On.");
+			antiCheatArmorHits = config.Bind("AntiCheat", "ArmorHits", 40,
+				new ConfigDescription("How many hits the Armor rule looks at together.",
+					new AcceptableValueRange<int>(10, 1000)));
+			antiCheatAltered = config.Bind("AntiCheat", "Altered", Valheim_Serverside.Features.AntiCheat.Mode.Off,
+				"A creature that already lives and that a player's game gives another level (stars), or makes tame before its taming time can have run out. The game sets the level only at the moment a creature is made. With On the creature is put back as it was. Off by default. Off, LogOnly or On.");
 			antiCheatRequests = config.Bind("AntiCheat", "Requests", Valheim_Serverside.Features.AntiCheat.Mode.Off,
 				"A request (routed RPC) from a player's game that in the unmodified game only the server sends (starting a raid, putting everyone to sleep, replacing the world's keys or the map's icons, connecting portals), only an admin's console sends (recall, which moves another player's character) or nothing sends (SpawnObject). With On it is dropped before it reaches anyone. Off by default. Off, LogOnly or On.");
 			antiCheatWorldKeys = config.Bind("AntiCheat", "WorldKeys", Valheim_Serverside.Features.AntiCheat.Mode.Off,

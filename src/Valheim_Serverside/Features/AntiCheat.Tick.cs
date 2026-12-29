@@ -33,6 +33,8 @@ namespace Valheim_Serverside.Features
 			{
 				Characters();
 				Toughened();
+				Alterations();
+				Rolls();
 			}
 			catch (Exception e)
 			{
@@ -203,6 +205,10 @@ namespace Valheim_Serverside.Features
 				s_adminAt.Remove(user);
 			}
 			PruneTraces();
+			foreach (long user in s_rolling.Keys.Where(u => ZNet.instance.GetPeer(u) == null).ToList())
+			{
+				s_rolling.Remove(user);
+			}
 			foreach (long user in s_vitalLooks.Keys.Where(u => ZNet.instance.GetPeer(u) == null).ToList())
 			{
 				s_vitalLooks.Remove(user);

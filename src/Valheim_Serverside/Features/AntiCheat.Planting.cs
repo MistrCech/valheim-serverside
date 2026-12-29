@@ -266,9 +266,10 @@ namespace Valheim_Serverside.Features
 		}
 
 		// A dropped item's data (ItemDrop.SaveToZDO): the 1.0 game keeps stack, quality and durability inside one blob; older saves had keys of their own.
-		private static void ReadDrop(ZDO zdo, out int stack, out int quality, out float durability, out bool cheated)
+		private static void ReadDrop(ZDO zdo, out int stack, out int quality, out float durability, out bool cheated, out int worldLevel)
 		{
 			cheated = false;
+			worldLevel = zdo.GetInt(ZDOVars.s_worldLevel, 0);
 			stack = zdo.GetInt(ZDOVars.s_stack, 1);
 			quality = zdo.GetInt(ZDOVars.s_quality, 1);
 			durability = zdo.GetFloat(ZDOVars.s_durability, 0f);
@@ -285,6 +286,7 @@ namespace Valheim_Serverside.Features
 					quality = itemData.m_quality;
 					durability = itemData.m_durability;
 					cheated = itemData.m_cheated;
+					worldLevel = itemData.m_worldLevel;
 				}
 				catch (Exception)
 				{
@@ -321,7 +323,12 @@ namespace Valheim_Serverside.Features
 				Hit(Rule.CheatItem, user, peer, zdo, info.name, "dropped on the ground; no recipe, drop, chest, trader or anything else in the game gives it", pos);
 				return;
 			}
-			ReadDrop(zdo, out int stack, out int quality, out float durability, out bool cheated);
+			ReadDrop(zdo, out int stack, out int quality, out float durability, out bool cheated, out int worldLevel);
+			if (ModeOf(Rule.WorldLevel) != Mode.Off && worldLevel > WorldLevelBound())
+			{
+				Hit(Rule.WorldLevel, user, peer, zdo, info.name, "dropped on the ground: " + WorldLevelText(worldLevel), pos);
+				return;
+			}
 			if (ModeOf(Rule.Quality) != Mode.Off && quality > QualityBound(info.maxQuality))
 			{
 				Hit(Rule.Quality, user, peer, zdo, info.name, $"dropped on the ground: quality {quality}, its recipe ends at {info.maxQuality}", pos);

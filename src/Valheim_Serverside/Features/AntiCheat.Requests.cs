@@ -17,7 +17,8 @@ namespace Valheim_Serverside.Features
 
 			Requests: an RPC that only the server sends in the unmodified game (an event, the night's sleep, the list of world keys, the icons of
 			the map, a portal's connection), one that only an admin's console sends (recall: it moves another player's character), and one that
-			nothing in the game sends at all (SpawnObject: every game that gets it makes the object).
+			nothing in the game sends at all (SpawnObject: every game that gets it makes the object). So are requests about another player's character
+			that a player's game makes only about its own (s_personal in AntiCheat.Values.cs).
 
 			WorldKeys: the server adds or removes any world key that any game names. Of the keys, those of the world's settings (GlobalKeys below NonServerOption:
 			damage, drops, no map, no portals, free building) are set only by the server's own command line, its console and an admin's console;
@@ -70,6 +71,16 @@ namespace Valheim_Serverside.Features
 					bool key = method == s_rpcSetKey || method == s_rpcRemoveKey;
 					bool destroy = method == s_rpcDestroy;
 					string why = null;
+					if (!target.IsNone() && s_personal.TryGetValue(method, out why))
+					{
+						ZNetPeer asker = ModeOf(Rule.Request) != Mode.Off ? ZNet.instance.GetPeer(rpc) : null;
+						if (asker == null || AdminOf(asker) || !AboutAnother(asker, method, target))
+						{
+							return true;
+						}
+						Hit(Rule.Request, asker.m_uid, asker, null, why.Substring(0, why.IndexOf(':')), why.Substring(why.IndexOf(':') + 2), asker.m_refPos);
+						return ModeOf(Rule.Request) != Mode.On;
+					}
 					if (!key && !destroy && !s_refused.TryGetValue(method, out why))
 					{
 						return true;
