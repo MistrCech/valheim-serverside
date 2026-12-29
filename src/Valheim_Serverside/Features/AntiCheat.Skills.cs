@@ -198,18 +198,25 @@ namespace Valheim_Serverside.Features
 			{
 				return;
 			}
-			int key = (int)hit.m_skill;
+			CombatBounds();
+			Earned(account, (int)hit.m_skill, hit.m_skillRaiseAmount);
+			// The level belongs to the weapon's own skill, which is not always the skill the experience goes to.
+			Skills.SkillType of = LevelSkill(character, hit.m_skill);
+			if (!IsTracked(of))
+			{
+				return;
+			}
+			int key = (int)of;
 			float level = float.IsNaN(hit.m_skillLevel) ? 0f : Mathf.Clamp(hit.m_skillLevel, 0f, 1000f);
 			if (!account.first.ContainsKey(key))
 			{
 				// First seen, not from zero: the most it could have had then is what the hit says.
 				account.first[key] = account.exact ? 0f : level;
+			}
+			if (!account.xp.ContainsKey(key))
+			{
 				account.xp[key] = 0.0;
 			}
-			CombatBounds();
-			float step = s_skillStep.TryGetValue(key, out float s) ? s : 1f;
-			account.xp[key] += Mathf.Clamp(hit.m_skillRaiseAmount, 0f, RaiseCap()) * 1.5f * step * Skills_GainRate();
-			s_skillsDirty = true;
 			float least = Mathf.Max(0f, level - (s_skillBonus.TryGetValue(key, out float bonus) ? bonus : 0f));
 			int claimed = Mathf.Clamp(Mathf.FloorToInt(least), 0, 100);
 			int from = Mathf.Clamp(Mathf.FloorToInt(account.first[key]), 0, 100);
@@ -224,8 +231,111 @@ namespace Valheim_Serverside.Features
 				return;
 			}
 			f.skillFound[key] = Time.time;
-			Finding(Rule.Skills, peer, "Player", $"{hit.m_skill} level >= {claimed} (sent {hit.m_skillLevel:0}), it has earned at most {account.xp[key]:0} experience of the {needed:0} needed since {account.since:yyyy-MM-dd}"
+			Finding(Rule.Skills, peer, "Player", $"{of} level >= {claimed} (sent {hit.m_skillLevel:0}), it has earned at most {account.xp[key]:0} experience of the {needed:0} needed since {account.since:yyyy-MM-dd}"
 				+ (account.exact ? " (exact from zero)" : $" (first seen at {account.first[key]:0})"), pos);
+		}
+
+		private static void Earned(SkillAccount account, int key, float raise)
+		{
+			float step = s_skillStep.TryGetValue(key, out float s) ? s : 1f;
+			account.xp.TryGetValue(key, out double xp);
+			account.xp[key] = xp + (float.IsNaN(raise) ? 0f : Mathf.Clamp(raise, 0f, RaiseCap())) * 1.5f * step * Skills_GainRate();
+			s_skillsDirty = true;
+		}
+
+		// ---- Rocks that StatCredit has handed to the player mining them: from then on that player's game lands its own hits and the server sees only what
+		// the rock has left. Each time its data changes, or it is gone, counts as one hit of the kind that it was handed over with.
+		private class Mined
+		{
+			public long user;
+			public int skill;
+			public float raise;
+		}
+
+		private const float MinedSeconds = 0.25f;      // no pickaxe lands swings faster
+		private static readonly Dictionary<ZDOID, Mined> s_mined = new Dictionary<ZDOID, Mined>();
+		private static readonly Dictionary<long, float> s_minedAt = new Dictionary<long, float>();
+
+		internal static void HandedOver(ZDO zdo, long user, HitData hit)
+		{
+			if (!Configuration.antiCheatEnabled.Value || ModeOf(Rule.Skills) == Mode.Off || !IsTracked(hit.m_skill))
+			{
+				return;
+			}
+			if (s_mined.Count > 5000)
+			{
+				foreach (ZDOID gone in s_mined.Where(kv => ZDOMan.instance.GetZDO(kv.Key)?.GetOwner() != kv.Value.user).Select(kv => kv.Key).ToList())
+				{
+					s_mined.Remove(gone);
+				}
+			}
+			s_mined[zdo.m_uid] = new Mined { user = user, skill = (int)hit.m_skill, raise = hit.m_skillRaiseAmount };
+		}
+
+		private static void MinedOn(ZDOID id, long user, bool gone)
+		{
+			if (!s_mined.TryGetValue(id, out Mined mined) || mined.user != user)
+			{
+				return;
+			}
+			if (gone)
+			{
+				s_mined.Remove(id);
+			}
+			if (s_minedAt.TryGetValue(user, out float last) && Time.time - last < MinedSeconds)
+			{
+				return;
+			}
+			ZNetPeer peer = ZNet.instance.GetPeer(user);
+			ZDO character = peer != null ? ZDOMan.instance.GetZDO(peer.m_characterID) : null;
+			// Judged and opened by the hits the server does see: here an account that exists is only added to.
+			if (character == null || !s_skillAccounts.TryGetValue(character.GetLong(ZDOVars.s_playerID, 0L), out SkillAccount account))
+			{
+				return;
+			}
+			s_minedAt[user] = Time.time;
+			CombatBounds();
+			Earned(account, mined.skill, mined.raise);
+		}
+
+		[HarmonyPatch(typeof(ZDO), "Deserialize", typeof(ZPackage))]
+		public static class ZDO_Deserialize_Mined_Patch
+		{
+			static void Postfix(ZDO __instance, bool __runOriginal)
+			{
+				if (s_mined.Count == 0 || s_sender == null || !__runOriginal)
+				{
+					return;
+				}
+				try
+				{
+					MinedOn(__instance.m_uid, s_sender.m_uid, false);
+				}
+				catch (Exception e)
+				{
+					Fault(e);
+				}
+			}
+		}
+
+		[HarmonyPatch(typeof(ZDOMan), "HandleDestroyedZDO")]
+		public static class ZDOMan_HandleDestroyedZDO_Mined_Patch
+		{
+			static void Prefix(ZDOID uid)
+			{
+				if (s_mined.Count == 0 || !s_mined.TryGetValue(uid, out Mined mined))
+				{
+					return;
+				}
+				try
+				{
+					MinedOn(uid, mined.user, true);
+				}
+				catch (Exception e)
+				{
+					Fault(e);
+				}
+			}
 		}
 
 		private static float Skills_GainRate()

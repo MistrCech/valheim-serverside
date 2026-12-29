@@ -89,6 +89,63 @@ namespace Valheim_Serverside.Features
 			}
 		}
 
+		private static readonly int s_tombstonePrefab = "Player_tombstone".GetStableHashCode();
+		private const int GraveWidthMax = 16, GraveHeightMax = 64;
+
+		// A grave holds everything a player had and is never taken away. Mods that add slots to the inventory write the size of the grave's container as field
+		// overrides, so that nothing falls out of it when it is read again: a size within reason is left as it is. Any other override on a grave is switched
+		// off, the grave and what is in it stay, and the finding is reported without taking anything away. True = handled here.
+		private static bool GraveFields(ZDO zdo, ZNetPeer peer, long user, Vector3 pos)
+		{
+			List<string> odd = new List<string>();
+			GameObject prefab = ZNetScene.instance.GetPrefab(s_tombstonePrefab);
+			foreach (string type in prefab.GetComponentsInChildren<MonoBehaviour>(true).Where(c => c).Select(c => c.GetType().Name).Distinct())
+			{
+				if (type != nameof(Container) && zdo.GetBool("HasFields" + type))
+				{
+					odd.Add(type);
+				}
+			}
+			bool sized = zdo.GetBool("HasFields" + nameof(Container));
+			Container box = prefab.GetComponentInChildren<Container>(true);
+			int width = 0, height = 0;
+			if (sized && box)
+			{
+				width = zdo.GetInt("Container.m_width", box.m_width);
+				height = zdo.GetInt("Container.m_height", box.m_height);
+				bool other = typeof(Container).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public)
+					.Any(f => f.Name != "m_width" && f.Name != "m_height" && Overrides(zdo, "Container." + f.Name, f.FieldType));
+				if (other || width < 1 || width > GraveWidthMax || height < 1 || height > GraveHeightMax)
+				{
+					odd.Add(nameof(Container));
+				}
+			}
+			if (odd.Count == 0)
+			{
+				Write($"{WhoIs(user, peer)}: a grave at {At(pos)} with a container of {width} x {height} (a mod with more inventory slots); left as it is");
+				return true;
+			}
+			if (ModeOf(Rule.Fields) == Mode.On && Configuration.antiCheatAction.Value >= Action.Revert)
+			{
+				zdo.SetOwner(ZDOMan.GetSessionID());
+				foreach (string type in odd)
+				{
+					zdo.Set("HasFields" + type, false);
+				}
+			}
+			Hit(Rule.Fields, user, peer, null, "Player_tombstone", $"field overrides on a grave ({string.Join(", ", odd)}); the grave and what is in it stay", pos);
+			return true;
+		}
+
+		private static bool Overrides(ZDO zdo, string name, Type type)
+		{
+			return type == typeof(int) ? zdo.GetInt(name, out _)
+				: type == typeof(float) ? zdo.GetFloat(name, out _)
+				: type == typeof(bool) ? zdo.GetBool(name, out _)
+				: type == typeof(Vector3) ? zdo.GetVec3(name, out _)
+				: (type == typeof(string) || type == typeof(GameObject) || type == typeof(ItemDrop)) && zdo.GetString(name, out _);
+		}
+
 		private static void JudgeObject(Born born, ZDO zdo, ZNetPeer peer, long user, int hash, Vector3 pos)
 		{
 			if (born.forged && ModeOf(Rule.Forged) != Mode.Off)
@@ -102,7 +159,7 @@ namespace Valheim_Serverside.Features
 				Hit(Rule.UnknownPrefab, user, peer, zdo, "#" + hash, "the server's game has no such object", pos);
 				return;
 			}
-			if (zdo.GetBool(s_hasFields) && ModeOf(Rule.Fields) != Mode.Off)
+			if (zdo.GetBool(s_hasFields) && ModeOf(Rule.Fields) != Mode.Off && !(hash == s_tombstonePrefab && GraveFields(zdo, peer, user, pos)))
 			{
 				Hit(Rule.Fields, user, peer, zdo, info.name, "the game writes field overrides (HasFields) only for the console's spawn command given component fields", pos);
 				return;

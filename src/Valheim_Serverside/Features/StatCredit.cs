@@ -73,6 +73,10 @@ namespace Valheim_Serverside.Features
 					return false;
 				}
 				zdo.SetOwner(target);
+				if (component == typeof(MineRock) || component == typeof(MineRock5))
+				{
+					AntiCheat.HandedOver(zdo, target, hit);
+				}
 			}
 			else if (owner != 0L && ZNet.instance.GetPeer(owner) != null)
 			{

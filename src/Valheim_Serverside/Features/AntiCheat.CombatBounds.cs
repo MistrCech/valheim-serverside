@@ -23,6 +23,8 @@ namespace Valheim_Serverside.Features
 		private static float s_armorMultiplier = 1f;
 		private static readonly Dictionary<int, float> s_skillBonus = new Dictionary<int, float>();
 		private static readonly Dictionary<int, float> s_skillStep = new Dictionary<int, float>();
+		// For each skill a hit can name: the skills of the weapons that send it, whose level the hit carries (an axe on a tree: WoodCutting, with the level of Axes).
+		private static readonly Dictionary<int, HashSet<int>> s_levelSkills = new Dictionary<int, HashSet<int>>();
 		private static readonly float[] s_levelCost = new float[102];
 		private static readonly Dictionary<int, ItemDrop.ItemData.SharedData> s_shared = new Dictionary<int, ItemDrop.ItemData.SharedData>();
 
@@ -49,6 +51,51 @@ namespace Valheim_Serverside.Features
 				default:
 					return false;
 			}
+		}
+
+		private static void LevelSkills()
+		{
+			void Add(Skills.SkillType named, Skills.SkillType weapon)
+			{
+				if (!s_levelSkills.TryGetValue((int)named, out HashSet<int> of))
+				{
+					s_levelSkills[(int)named] = of = new HashSet<int>();
+				}
+				of.Add((int)weapon);
+			}
+			foreach (GameObject prefab in ObjectDB.instance.m_items)
+			{
+				ItemDrop.ItemData.SharedData shared = prefab ? prefab.GetComponent<ItemDrop>()?.m_itemData?.m_shared : null;
+				if (shared == null || !IsWeaponType(shared.m_itemType))
+				{
+					continue;
+				}
+				Add(shared.m_skillType, shared.m_skillType);
+				foreach (Attack attack in new[] { shared.m_attack, shared.m_secondaryAttack })
+				{
+					if (attack != null && attack.m_specialHitSkill != Skills.SkillType.None)
+					{
+						Add(attack.m_specialHitSkill, shared.m_skillType);
+					}
+				}
+			}
+			ServersidePlugin.logger.LogInfo("Anti-cheat: a hit's level is that of the weapon's own skill: " + string.Join(", ", s_levelSkills.Where(kv => kv.Value.Any(v => v != kv.Key)).Select(kv => $"{(Skills.SkillType)kv.Key} carries {string.Join(" or ", kv.Value.Select(v => ((Skills.SkillType)v).ToString()))}")));
+		}
+
+		// The skill whose level a hit carries. The game counts the experience for the skill the target asks for (HitData.m_skill) but sends the level of the
+		// weapon's own skill. None when the weapons that send this skill differ and the one in hand does not tell which it was.
+		private static Skills.SkillType LevelSkill(ZDO character, Skills.SkillType named)
+		{
+			if (!s_levelSkills.TryGetValue((int)named, out HashSet<int> of) || of.Count == 0)
+			{
+				return named;
+			}
+			if (of.Count == 1)
+			{
+				return (Skills.SkillType)of.First();
+			}
+			ItemDrop.ItemData.SharedData held = WeaponIn(character, out _, out _);
+			return held != null && of.Contains((int)held.m_skillType) ? held.m_skillType : Skills.SkillType.None;
 		}
 
 		private static bool IsTracked(Skills.SkillType skill)
@@ -241,6 +288,7 @@ namespace Valheim_Serverside.Features
 					}
 					s_skillBonus[(int)skill] = bonus;
 				}
+				LevelSkills();
 				Skills skills = ZNetScene.instance.GetPrefab("Player")?.GetComponent<Skills>();
 				if (skills != null)
 				{

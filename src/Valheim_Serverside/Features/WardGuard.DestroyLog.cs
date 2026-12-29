@@ -284,7 +284,8 @@ namespace Valheim_Serverside.Features
 				ZRoutedRpc.instance.InvokeRoutedRPC(ZRoutedRpc.Everybody, ward.m_uid, "FlashShield");
 			}
 			string message = kind == "tombstone" ? Configuration.wardGuardTombstonesMessage.Value
-				: byBuilder || kind == "vehicle" || ((kind == "claim" || kind == "terrain") && ward == null) ? Configuration.wardGuardOutsideWardsMessage.Value : Configuration.wardGuardMessage.Value;
+				: kind == "terrain" && ward == null ? Configuration.wardGuardTerrainMessage.Value
+				: byBuilder || kind == "vehicle" || (kind == "claim" && ward == null) ? Configuration.wardGuardOutsideWardsMessage.Value : Configuration.wardGuardMessage.Value;
 			if (!string.IsNullOrEmpty(message) && Rate("say/" + peer.m_uid, 15f))
 			{
 				PlayerMessages.Show(peer.m_uid, MessageHud.MessageType.Center, message);

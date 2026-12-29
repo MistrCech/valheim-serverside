@@ -93,6 +93,7 @@ namespace PluginConfiguration
 		public static ConfigEntry<string> wardGuardMessage;
 		public static ConfigEntry<Valheim_Serverside.Features.WardGuard.Mode> wardGuardOutsideWards;
 		public static ConfigEntry<string> wardGuardOutsideWardsMessage;
+		public static ConfigEntry<string> wardGuardTerrainMessage;
 		public static ConfigEntry<bool> wardGuardOwnPieces;
 		public static ConfigEntry<Valheim_Serverside.Features.WardGuard.Mode> wardGuardTombstones;
 		public static ConfigEntry<string> wardGuardTombstonesMessage;

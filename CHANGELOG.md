@@ -29,6 +29,15 @@
 - `[ItemLedger]`: the account of a new character was sometimes opened as "unknown" when its game sent something in the first seconds,
   before the character guard could tell that the character was new, and `KickMinutes` then never applied to it. It is now counted
   exactly from zero as soon as the guard finds the character new and fresh.
+- `[AntiCheat] Skills`: a player whose Axes were well above their WoodCutting could be kicked for chopping trees (#17). The game sends the
+  level of the weapon's own skill with a hit, also where the experience goes to another skill; the level is now held against the skill it belongs to.
+- `[AntiCheat] Skills`: with `[Fixes] StatCredit` on, a player who mined big deposits could be kicked for Pickaxes (#18). Once a rock is handed to
+  the player's game, the server no longer sees the hits on it; what the rock loses, and its end, are now counted as the player's hits.
+- `[AntiCheat] Fields`: a grave is never taken away (#16). Mods with more inventory slots write the size of the grave's container into it; up to
+  16 x 64 that is left as it is, with one line in the guard log and nothing else. Any other override on a grave is switched off, and the
+  grave and what is in it stay.
+- `[WardGuard] Terrain`: a player whose game was refused the ground itself, with no ward involved, was told that someone else had built there (#20).
+  They now see a text of its own, `TerrainMessage`.
 
 ## [1.41.1] - 2026-12-21
 
