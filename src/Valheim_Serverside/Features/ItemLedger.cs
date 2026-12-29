@@ -75,6 +75,12 @@ namespace Valheim_Serverside.Features
 			public readonly Dictionary<string, int> quality = new Dictionary<string, int>(StringComparer.Ordinal);
 			// What it wears and holds now (not saved): that cannot have broken at an upgrade station.
 			public HashSet<string> wornNow = new HashSet<string>(StringComparer.Ordinal);
+			// Written off by Salvage as broken at an upgrade station, per item, until one is seen again.
+			public readonly Dictionary<string, int> broken = new Dictionary<string, int>(StringComparer.Ordinal);
+			// Written off and then seen whole (not saved): not written off again before the next start.
+			public readonly HashSet<string> whole = new HashSet<string>(StringComparer.Ordinal);
+			// The last movements of each item (not saved): written to the guard log next to a finding.
+			public readonly Dictionary<string, Queue<string>> trail = new Dictionary<string, Queue<string>>(StringComparer.Ordinal);
 		}
 
 		private class Ingredient
@@ -131,6 +137,7 @@ namespace Valheim_Serverside.Features
 
 		private class Confiscation
 		{
+			public Account account;
 			public ZDOID holder;
 			public HolderKind kind;
 			public string item;
@@ -191,6 +198,8 @@ namespace Valheim_Serverside.Features
 		// Material -> the items an upgrade station hands part of it back from when it breaks them.
 		private static readonly Dictionary<string, List<string>> s_salvage = new Dictionary<string, List<string>>(StringComparer.Ordinal);
 		private static int s_tombstone;
+		// Holders the game removes by itself once they are empty: a grave, a crate of cargo.
+		private static readonly HashSet<int> s_goneWhenEmpty = new HashSet<int>();
 		private static int s_warnings;
 		private static float s_warningsSince;
 		// Setup or the accounts file failed: the ledger stays off until the server restarts, and the file is left alone.

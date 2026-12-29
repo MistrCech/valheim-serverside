@@ -103,6 +103,7 @@ namespace Valheim_Serverside.Features
 			}
 			Add(account, item, amount);
 			SeenQuality(account, item, quality);
+			Trail(account, item, $"+{amount} {how}");
 			if (Configuration.itemLedgerLogAll.Value && !s_quiet)
 			{
 				GuardLog.Write($"{account.name}: +{amount} {Label(item, quality)} ({how}), has {Have(account, item)}");
@@ -118,6 +119,11 @@ namespace Valheim_Serverside.Features
 			int have = Have(account, item);
 			if (have < amount)
 			{
+				Unbreak(account, item, amount - have);
+				have = Have(account, item);
+			}
+			if (have < amount)
+			{
 				Make(account, item, amount - have, quality, 0);
 				have = Have(account, item);
 			}
@@ -130,6 +136,7 @@ namespace Valheim_Serverside.Features
 			Add(account, item, -taken);
 			SeenQuality(account, item, quality);
 			int missing = amount - taken;
+			Trail(account, item, $"-{amount} {how}{(missing > 0 ? $", {missing} unexplained" : "")}");
 			if (Configuration.itemLedgerLogAll.Value && !s_quiet)
 			{
 				GuardLog.Write($"{account.name}: -{amount} {Label(item, quality)} ({how}), has {Have(account, item)}{(missing > 0 ? $", {missing} unexplained" : "")}");
@@ -142,6 +149,8 @@ namespace Valheim_Serverside.Features
 		{
 			Dictionary<string, int> balance = new Dictionary<string, int>(account.balance, StringComparer.Ordinal);
 			Dictionary<string, int> qualities = new Dictionary<string, int>(account.quality, StringComparer.Ordinal);
+			Dictionary<string, int> broken = new Dictionary<string, int>(account.broken, StringComparer.Ordinal);
+			List<string> whole = account.whole.ToList();
 			bool dirty = s_dirty;
 			try
 			{
@@ -161,6 +170,12 @@ namespace Valheim_Serverside.Features
 				{
 					account.quality[kv.Key] = kv.Value;
 				}
+				account.broken.Clear();
+				foreach (KeyValuePair<string, int> kv in broken)
+				{
+					account.broken[kv.Key] = kv.Value;
+				}
+				account.whole.IntersectWith(whole);
 				s_dirty = dirty;
 			}
 		}
@@ -199,6 +214,7 @@ namespace Valheim_Serverside.Features
 			if (made > 0)
 			{
 				Add(account, item, made);
+				Trail(account, item, $"+{made} crafted");
 				if (Configuration.itemLedgerLogAll.Value && !s_quiet)
 				{
 					GuardLog.Write($"{account.name}: crafted {Label(item, quality)} {crafts}x, at most {made}"
@@ -347,13 +363,15 @@ namespace Valheim_Serverside.Features
 				return;
 			}
 			int got = 0;
-			foreach (string source in sources)
+			foreach (string source in sources.Where(s => !account.whole.Contains(s)))
 			{
 				RecipeInfo recipe = s_recipes[source].FirstOrDefault(r => r.breakReturns > 0f);
 				int quality = account.quality.TryGetValue(source, out int seen) ? seen : 1;
 				while (recipe != null && got < need && Have(account, source) > (account.wornNow.Contains(source) ? 1 : 0))
 				{
 					Add(account, source, -1);
+					account.broken[source] = (account.broken.TryGetValue(source, out int n) ? n : 0) + 1;
+					Trail(account, source, $"-1 taken for broken at an upgrade station ({item} was short)");
 					List<string> back = new List<string>();
 					foreach (Ingredient ingredient in recipe.ingredients.Where(i => i.tracked && !i.upgrader && i.requirement.m_recover))
 					{
@@ -371,6 +389,73 @@ namespace Valheim_Serverside.Features
 					}
 				}
 			}
+		}
+
+		/*
+			Salvage only supposes. An item it wrote off that the character still has was never broken: what was short came
+			some other way, and the item goes back on the account instead of counting as one from another world.
+		*/
+		private static void Unbreak(Account account, string item, int need)
+		{
+			if (need <= 0 || !account.broken.TryGetValue(item, out int broken))
+			{
+				return;
+			}
+			int back = Mathf.Min(broken, need);
+			Add(account, item, back);
+			account.whole.Add(item);
+			if (back == broken)
+			{
+				account.broken.Remove(item);
+			}
+			else
+			{
+				account.broken[item] = broken - back;
+			}
+			Trail(account, item, $"+{back} not broken after all");
+			if (Configuration.itemLedgerLogAll.Value && !s_quiet)
+			{
+				GuardLog.Write($"{account.name}: +{back} {item} (not broken after all), has {Have(account, item)}");
+			}
+		}
+
+		private const int TrailLength = 8;
+
+		private static void Trail(Account account, string item, string what)
+		{
+			if (s_quiet)
+			{
+				return;
+			}
+			if (!account.trail.TryGetValue(item, out Queue<string> trail))
+			{
+				account.trail[item] = trail = new Queue<string>();
+			}
+			trail.Enqueue($"{DateTime.UtcNow.ToString("MM-dd HH:mm:ss", CultureInfo.InvariantCulture)} {what}, has {Have(account, item)}");
+			while (trail.Count > TrailLength)
+			{
+				trail.Dequeue();
+			}
+		}
+
+		// What the player's game did to an item that is no pickup by the rules above: a finding later on shows whether that was right.
+		private static void NotCounted(Account account, string item, int amount, string why)
+		{
+			if (account != null)
+			{
+				Trail(account, item, $"({amount} not counted: {why})");
+			}
+		}
+
+		// Next to a finding: what the account last counted of the item, and what it has of the things it is made from.
+		private static void WriteTrail(Account account, string item)
+		{
+			string moves = account.trail.TryGetValue(item, out Queue<string> trail) ? string.Join("; ", trail) : "nothing since the server started";
+			string made = s_recipes.TryGetValue(item, out List<RecipeInfo> recipes)
+				? " | made from: " + string.Join(", ", recipes[0].ingredients.Where(i => i.tracked && !i.upgrader).Select(i => $"{i.requirement.GetAmount(1)} {i.item} (has {Have(account, i.item)})"))
+				: "";
+			GuardLog.Write($"  last counted of {item} for {account.name}: {moves}{made}");
+			account.trail.Remove(item);
 		}
 
 		// The most of an extra drop one catch can bring (DropTable.GetDropListItems, with Game.ScaleDrops).
@@ -411,6 +496,7 @@ namespace Valheim_Serverside.Features
 			// Unverified findings are expected for every character that played before counting began: guard log only.
 			if (account.exact)
 			{
+				WriteTrail(account, item);
 				ServersidePlugin.logger.LogWarning("Item ledger: " + what);
 			}
 			if (act && peerUid != 0L)

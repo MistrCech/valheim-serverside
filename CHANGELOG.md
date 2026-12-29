@@ -1,3 +1,28 @@
+## [1.43.0] - unreleased
+
+### Added
+
+- `[AntiCheat] Quality` (off by default): an item in the hands, on the back or on the shoulders, or dropped on the ground (there it is also taken
+  away), whose quality is more than `QualityOver` (20) steps past the top of its recipe. The quality is a number in the character's own save, and armour
+  and damage grow with it. The game does not send the quality of the helmet, chest and legs, so those are not seen.
+
+### Fixed
+
+- `[ItemLedger] Mode = On`: before anything is taken out of a chest, a grave or off a stand, the account is looked at again; what reached it late (a pickup
+  just before the deposit) now pays for the items, and only the rest is taken (#19).
+- `[ItemLedger]`: a player who put items the account could not explain into a chest and took them out again before it was closed got them credited.
+  Taking them back now gives nothing.
+- `[ItemLedger]`: when a material was short, the ledger supposed that an item the player was not wearing had broken at an upgrade station and wrote it
+  off; the player who still had it was later reported for "an item it never got". An item seen again now goes back on the account, and that kind of
+  item is not written off again before the next start.
+- `[ItemLedger]`: a grave or a cargo crate emptied and gone at once (its removal arrives before its last contents) now counts as emptied by the player
+  beside it; everything in it was missing from the account before.
+
+### Changed
+
+- `[ItemLedger]`: next to a finding for an exact account the guard log has a second line with the last eight movements of that item and what the account
+  has of the things it is made from.
+
 ## [1.42.0] - 2026-12-29
 
 ### Added

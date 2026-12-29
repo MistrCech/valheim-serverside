@@ -381,6 +381,11 @@ namespace PluginConfiguration
 				"An item that nothing in the game gives a player (SwordCheat, the attacks of creatures, which are items too), in the hands, on the back, worn, or dropped on the ground (there it is also taken away). The server works the list out from the game's own recipes, drops, chests, traders and so on, and logs it at start (\"CheatItems\"). With this on, a held or worn item that the server's game does not have at all counts under UnknownPrefabs. Off by default. Off, LogOnly or On.");
 			antiCheatCheatItemsAllowed = config.Bind("AntiCheat", "CheatItemsAllowed", "",
 				"Prefab names, separated by commas, that CheatItems lets through (prizes an admin hands out).");
+			antiCheatQuality = config.Bind("AntiCheat", "Quality", Valheim_Serverside.Features.AntiCheat.Mode.Off,
+				"An item in the hands, on the back or on the shoulders, or dropped on the ground (there it is also taken away), whose quality is more than QualityOver steps past the top of its recipe. The quality is a number in the character's own save, and armour and damage grow with it. The game does not send the quality of the helmet, chest and legs. Off by default. Off, LogOnly or On.");
+			antiCheatQualityOver = config.Bind("AntiCheat", "QualityOver", 20,
+				new ConfigDescription("How many steps past the top of its recipe the quality of an item may be under the Quality rule. The upgrade station goes past the top one step at a time, each dearer than the last, and may break the item.",
+					new AcceptableValueRange<int>(0, 1000)));
 			antiCheatRequests = config.Bind("AntiCheat", "Requests", Valheim_Serverside.Features.AntiCheat.Mode.Off,
 				"A request (routed RPC) from a player's game that in the unmodified game only the server sends (starting a raid, putting everyone to sleep, replacing the world's keys or the map's icons, connecting portals), only an admin's console sends (recall, which moves another player's character) or nothing sends (SpawnObject). With On it is dropped before it reaches anyone. Off by default. Off, LogOnly or On.");
 			antiCheatWorldKeys = config.Bind("AntiCheat", "WorldKeys", Valheim_Serverside.Features.AntiCheat.Mode.Off,

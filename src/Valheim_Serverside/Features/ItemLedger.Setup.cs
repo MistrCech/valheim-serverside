@@ -104,6 +104,10 @@ namespace Valheim_Serverside.Features
 				if (container)
 				{
 					s_containers[hash] = new Vector2i(Mathf.Max(8, container.m_width), Mathf.Max(8, container.m_height));
+					if (container.m_autoDestroyEmpty || prefab.GetComponent<TombStone>())
+					{
+						s_goneWhenEmpty.Add(hash);
+					}
 					// Destroyed, a ship or cart moves its cargo into a crate; a chest spills it.
 					if (!container.m_destroyedLootPrefab)
 					{

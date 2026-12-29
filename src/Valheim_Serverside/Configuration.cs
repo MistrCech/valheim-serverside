@@ -190,6 +190,8 @@ namespace PluginConfiguration
 		public static ConfigEntry<float> antiCheatVitalsFactor;
 		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatCheatItems;
 		public static ConfigEntry<string> antiCheatCheatItemsAllowed;
+		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatQuality;
+		public static ConfigEntry<int> antiCheatQualityOver;
 		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatRequests;
 		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatWorldKeys;
 		public static ConfigEntry<Valheim_Serverside.Features.AntiCheat.Mode> antiCheatNoCreator;

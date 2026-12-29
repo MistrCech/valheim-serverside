@@ -74,6 +74,8 @@ namespace Valheim_Serverside.Features
 		- CheatItems: an item (of a kind that can be held or worn) in the hands, on the back or worn that nothing in the game gives (SwordCheat, the attacks of creatures), or dropped on the
 		  ground, where it is also taken away. The list is worked out from the game's own data at start and logged. An item that the server's game does
 		  not have at all, held or worn, goes under UnknownPrefabs.
+		- Quality: an item in the hands, on the back or on the shoulders, or dropped on the ground, whose quality is more than QualityOver steps past its
+		  recipe's top. The game sends no quality for the helmet, chest and legs.
 		The request rules (Off by default) read what a player's game asks the server to do or to pass on, and drop it:
 		- Requests: an RPC that only the server or an admin's console sends (moving another player, starting a raid, putting everyone to sleep), or that
 		  nothing in the game sends (SpawnObject).
@@ -122,7 +124,7 @@ namespace Valheim_Serverside.Features
 			UnknownPrefab, NotBuildable, Creator, Distance, Rate, Items, CheatCreature, CheatObject, Fly,
 			Wards, NoBuild, Biome, Dungeon, Cultivated, Burst, Health, Rotation, Fields, Teleport, Speed, Forged, Identity, Flood, Level,
 			Unhurt, Stamina, Damage, Skills, Vitals, CheatItem,
-			Request, WorldKey, NoCreator, Indestructible, Summon, Ghost, Removal
+			Request, WorldKey, NoCreator, Indestructible, Summon, Ghost, Removal, Quality
 		}
 
 		private static readonly string[] s_labels =
@@ -138,7 +140,8 @@ namespace Valheim_Serverside.Features
 			"a character that a lethal hit leaves at exactly 1 health, or that hits do not hurt", "attacks that use no stamina", "a hit stronger than anything in the game deals", "a skill level the character cannot have earned here",
 			"health, stamina or eitr that no food of the game gives", "an item that nothing in the game gives",
 			"a request that only the server or an admin sends", "a change of the world's settings", "a piece with no builder written on it", "a piece made indestructible",
-			"a creature made by a player's game", "a character that creatures cannot see", "a living creature deleted"
+			"a creature made by a player's game", "a character that creatures cannot see", "a living creature deleted",
+			"an item of a quality that nobody reaches"
 		};
 
 		// The names the settings and the documentation use.
@@ -147,7 +150,7 @@ namespace Valheim_Serverside.Features
 			"UnknownPrefabs", "NotBuildable", "Creator", "Distance", "Rate", "Items", "CheatMarks", "CheatMarksOther", "Fly",
 			"Wards", "NoBuild", "Biome", "Dungeon", "Cultivated", "Burst", "Health", "Rotation", "Fields", "Teleport", "Speed", "Forged", "Identity", "Flood", "Level",
 			"Unhurt", "Stamina", "Damage", "Skills", "Vitals", "CheatItems",
-			"Requests", "WorldKeys", "NoCreator", "Indestructible", "Summons", "Ghost", "Removals"
+			"Requests", "WorldKeys", "NoCreator", "Indestructible", "Summons", "Ghost", "Removals", "Quality"
 		};
 
 		private static Mode ModeOf(Rule rule)
@@ -190,6 +193,7 @@ namespace Valheim_Serverside.Features
 				case Rule.Summon: return Configuration.antiCheatSummons.Value;
 				case Rule.Ghost: return Configuration.antiCheatGhost.Value;
 				case Rule.Removal: return Configuration.antiCheatRemovals.Value;
+				case Rule.Quality: return Configuration.antiCheatQuality.Value;
 				default: return Configuration.antiCheatRotation.Value;
 			}
 		}

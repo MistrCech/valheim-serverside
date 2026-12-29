@@ -215,6 +215,7 @@ namespace Valheim_Serverside.Features
 			Vector3 player = character != null ? character.GetPosition() : peer != null ? peer.m_refPos : zdo.GetPosition();
 			if (Vector3.Distance(player, zdo.GetPosition()) > PickupReach)
 			{
+				NotCounted(AccountOf(owner), item, before - now.count, $"taken off a stack {Vector3.Distance(player, zdo.GetPosition()):F0} m away");
 				return;
 			}
 			In(AccountOf(owner), item, before - now.count, now.quality, "picked up (part of a stack)");
@@ -354,7 +355,7 @@ namespace Valheim_Serverside.Features
 					int missing = Out(account, stack.Key.Item1, stack.Value, stack.Key.Item2, "died carrying");
 					if (Report(account, owner, missing, stack.Key.Item1, stack.Key.Item2, "died carrying"))
 					{
-						s_confiscations.Add(new Confiscation { holder = tombstone.m_uid, kind = HolderKind.Container, item = stack.Key.Item1, amount = missing, peer = owner, since = Time.time });
+						s_confiscations.Add(new Confiscation { account = account, holder = tombstone.m_uid, kind = HolderKind.Container, item = stack.Key.Item1, amount = missing, peer = owner, since = Time.time });
 					}
 				}
 			}
@@ -362,6 +363,7 @@ namespace Valheim_Serverside.Features
 			if (whole)
 			{
 				account.balance.Clear();
+				account.broken.Clear();
 				if (!account.exact)
 				{
 					account.exact = true;
@@ -395,13 +397,14 @@ namespace Valheim_Serverside.Features
 				}
 				if (delta < 0)
 				{
-					In(account, key.Item1, -delta, key.Item2, "took from a container");
+					// Taking back what was about to be taken away here gives nothing: the account never had it.
+					In(account, key.Item1, -delta - TakenBack(zdo.m_uid, owner, key.Item1, -delta), key.Item2, "took from a container");
 					continue;
 				}
 				int missing = Out(account, key.Item1, delta, key.Item2, "put into a container");
 				if (Report(account, owner, missing, key.Item1, key.Item2, "put into a container"))
 				{
-					s_confiscations.Add(new Confiscation { holder = zdo.m_uid, kind = HolderKind.Container, item = key.Item1, amount = missing, peer = owner, since = Time.time });
+					s_confiscations.Add(new Confiscation { account = account, holder = zdo.m_uid, kind = HolderKind.Container, item = key.Item1, amount = missing, peer = owner, since = Time.time });
 				}
 			}
 		}
@@ -428,8 +431,38 @@ namespace Valheim_Serverside.Features
 				int missing = Out(account, put, 1, quality, kind == HolderKind.ItemStand ? "put on an item stand" : "put on an armor stand");
 				if (Report(account, owner, missing, put, quality, kind == HolderKind.ItemStand ? "put on an item stand" : "put on an armor stand"))
 				{
-					s_confiscations.Add(new Confiscation { holder = zdo.m_uid, kind = kind, item = put, amount = 1, slot = slot, peer = owner, since = Time.time });
+					s_confiscations.Add(new Confiscation { account = account, holder = zdo.m_uid, kind = kind, item = put, amount = 1, slot = slot, peer = owner, since = Time.time });
 				}
+			}
+		}
+
+		// Of an amount this player takes out of a holder, how much was put there without an account for it and still waits to be taken away.
+		private static int TakenBack(ZDOID holder, long owner, string item, int amount)
+		{
+			int back = 0;
+			foreach (Confiscation c in s_confiscations)
+			{
+				if (c.kind == HolderKind.Container && c.peer == owner && c.holder == holder && c.item == item && c.amount > 0 && back < amount)
+				{
+					int part = Mathf.Min(c.amount, amount - back);
+					c.amount -= part;
+					back += part;
+				}
+			}
+			return back;
+		}
+
+		/*
+			The account is looked at again right before anything is taken: what the player picked up may reach it a moment after the item was put away
+			(#19). What it has by now pays for the items, and only the rest is taken.
+		*/
+		private static void PayLate(Confiscation c)
+		{
+			int paid = c.amount - Out(c.account, c.item, c.amount, 1, "looked at again");
+			if (paid > 0)
+			{
+				c.amount -= paid;
+				GuardLog.Write($"{c.account.name} ({c.account.id}): {paid} {c.item} explained after all (it reached the account late): not taken away");
 			}
 		}
 
@@ -447,6 +480,14 @@ namespace Valheim_Serverside.Features
 				{
 					return false;
 				}
+				if (c.amount > 0)
+				{
+					PayLate(c);
+				}
+				if (c.amount <= 0)
+				{
+					return true;
+				}
 				zdo.SetOwner(ZDOMan.GetSessionID());
 				Vector2i size = s_containers.TryGetValue(zdo.GetPrefab(), out Vector2i s) ? s : new Vector2i(8, 8);
 				Inventory inventory = new Inventory("ledger", null, size.x, size.y);
@@ -462,6 +503,11 @@ namespace Valheim_Serverside.Features
 			}
 			int key = c.kind == HolderKind.ItemStand ? ZDOVars.s_item : SlotItem[c.slot];
 			if (zdo.GetInt(key, 0) != c.item.GetStableHashCode())
+			{
+				return true;
+			}
+			PayLate(c);
+			if (c.amount <= 0)
 			{
 				return true;
 			}
@@ -513,10 +559,15 @@ namespace Valheim_Serverside.Features
 		// A pickup, a catch and a holder emptied by hand all happen within reach of the player whose game asks.
 		private static bool Beside(long sender, ZDO zdo)
 		{
+			return Away(sender, zdo) <= PickupReach;
+		}
+
+		private static float Away(long sender, ZDO zdo)
+		{
 			ZNetPeer peer = ZNet.instance.GetPeer(sender);
 			ZDO character = Peers.Character(peer);
 			Vector3 player = character != null ? character.GetPosition() : peer != null ? peer.m_refPos : zdo.GetPosition();
-			return Vector3.Distance(player, zdo.GetPosition()) <= PickupReach;
+			return Vector3.Distance(player, zdo.GetPosition());
 		}
 
 		// Picked up, or a holder emptied by being destroyed: a DestroyZDO from that player.
@@ -543,6 +594,7 @@ namespace Valheim_Serverside.Features
 				Held stack = ReadDrop(zdo, item);
 				if (Despawned(sender, zdo))
 				{
+					NotCounted(AccountOf(sender), item, stack.count, "had lain for an hour with nobody near");
 					if (Configuration.itemLedgerLogAll.Value)
 					{
 						GuardLog.Write($"{stack.count} {Label(item, stack.quality)} lying at {zdo.GetPosition():F0} for an hour, nobody near, was removed by the game of {AccountOf(sender)?.name ?? sender.ToString()}");
@@ -551,6 +603,7 @@ namespace Valheim_Serverside.Features
 				}
 				if (!beside)
 				{
+					NotCounted(AccountOf(sender), item, stack.count, $"removed {Away(sender, zdo):F0} m away");
 					// Removed from afar is not a pickup (the owner's game stacking two heaps, or a game that asks for what it is not at).
 					if (Configuration.itemLedgerLogAll.Value)
 					{
@@ -567,6 +620,21 @@ namespace Valheim_Serverside.Features
 				if (beside)
 				{
 					In(AccountOf(sender), fished.Key, fished.Value, 1, "caught");
+				}
+				return;
+			}
+			/*
+				A grave or a crate goes once it is empty, so one that is still full here was emptied a moment ago and its last
+				contents never came: the removal overtook them. The player has what was in it.
+			*/
+			if (s_goneWhenEmpty.Contains(prefab))
+			{
+				if (beside)
+				{
+					foreach (Held stack in Contents(zdo.GetByteArray(ZDOVars.s_items)))
+					{
+						In(AccountOf(sender), stack.item, stack.count - TakenBack(zdo.m_uid, sender, stack.item, stack.count), stack.quality, "emptied a grave or crate that was gone at once");
+					}
 				}
 				return;
 			}

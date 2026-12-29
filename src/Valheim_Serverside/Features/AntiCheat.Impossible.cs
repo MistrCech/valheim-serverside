@@ -112,6 +112,49 @@ namespace Valheim_Serverside.Features
 			return !string.IsNullOrWhiteSpace(list) && list.Split(',').Any(n => n.Trim().Length > 0 && n.Trim().GetStableHashCode() == hash);
 		}
 
+		/*
+			Quality: the character's save keeps the quality of every item, and the game takes it as it is: armour, damage, block and durability grow with
+			it, without a ceiling. The upgrade station of 1.0 goes one step at a time past the recipe's top, each step dearer than the last, and may break
+			the item (m_upgradeChance 0.65, m_breakChance 0.1), so an honest item can be past the top, but not tens of steps.
+		*/
+		private static readonly (int item, int quality, string where)[] s_qualitySlots =
+		{
+			(ZDOVars.s_rightItem, ZDOVars.s_rightItemQuality, "in the right hand"),
+			(ZDOVars.s_leftItem, ZDOVars.s_leftItemQuality, "in the left hand"),
+			(ZDOVars.s_rightBackItem, ZDOVars.s_rightBackItemQuality, "on the back"),
+			(ZDOVars.s_leftBackItem, ZDOVars.s_leftBackItemQuality, "on the back"),
+			(ZDOVars.s_shoulderItem, ZDOVars.s_shoulderItemQuality, "on the shoulders")
+		};
+
+		private static int QualityBound(int maxQuality)
+		{
+			return Mathf.Max(1, maxQuality) + Configuration.antiCheatQualityOver.Value;
+		}
+
+		private static void WornQuality(ZNetPeer peer, ZDO character)
+		{
+			foreach ((int item, int quality, string where) slot in s_qualitySlots)
+			{
+				int hash = character.GetInt(slot.item, 0);
+				int quality = hash != 0 ? character.GetInt(slot.quality, 0) : 0;
+				if (quality <= 1)
+				{
+					continue;
+				}
+				GameObject item = ObjectDB.instance.GetItemPrefab(hash);
+				ItemDrop drop = item ? item.GetComponent<ItemDrop>() : null;
+				if (!drop)
+				{
+					continue;
+				}
+				int top = Mathf.Max(1, drop.m_itemData.m_shared.m_maxQuality);
+				if (quality > QualityBound(top))
+				{
+					Hit(Rule.Quality, peer.m_uid, peer, null, item.name, $"{slot.where}: quality {quality}, its recipe ends at {top}", character.GetPosition());
+				}
+			}
+		}
+
 		private static void Worn(ZNetPeer peer, ZDO character)
 		{
 			foreach (int slot in s_worn)

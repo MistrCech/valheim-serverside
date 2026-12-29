@@ -63,6 +63,7 @@ namespace Valheim_Serverside.Features
 		private static void Wears(Account account, long peer, string item, int quality)
 		{
 			int known = account.quality.TryGetValue(item, out int q) ? q : 1;
+			Unbreak(account, item, 1 - Have(account, item));
 			if (Have(account, item) >= 1)
 			{
 				/*
@@ -112,7 +113,8 @@ namespace Valheim_Serverside.Features
 
 		/*
 			<world>.items.txt next to the world save. A "started" line, then one line per character, tab
-			separated: id, exact or unknown, counting since, name, item=amount,..., item@quality,...
+			separated: id, exact or unknown, counting since, name, item=amount,..., item@quality,...,
+			item=supposed broken,...
 		*/
 		private static void Load()
 		{
@@ -161,6 +163,17 @@ namespace Valheim_Serverside.Features
 						}
 					}
 				}
+				if (f.Length > 6)
+				{
+					foreach (string pair in f[6].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+					{
+						string[] kv = pair.Split('=');
+						if (kv.Length == 2 && int.TryParse(kv[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int n))
+						{
+							account.broken[kv[0]] = n;
+						}
+					}
+				}
 				s_accounts[id] = account;
 			}
 		}
@@ -187,7 +200,7 @@ namespace Valheim_Serverside.Features
 			List<string> lines = new List<string>
 			{
 				"# Sarkastic.gg Dedicated Simulation: item ledger -- what each character got on this world and still has by the count. Tab separated:",
-				"# id, exact/unknown (unknown = what it carried when counting began is not known), counting since (UTC), name, item=amount,..., item@highest quality seen,...",
+				"# id, exact/unknown (unknown = what it carried when counting began is not known), counting since (UTC), name, item=amount,..., item@highest quality seen,..., item=supposed broken at an upgrade station,...",
 				"started\t" + FormatTime(s_started),
 			};
 			foreach (Account a in s_accounts.Values.OrderBy(a => a.since))
@@ -197,6 +210,7 @@ namespace Valheim_Serverside.Features
 					a.id.ToString(CultureInfo.InvariantCulture), a.exact ? "exact" : "unknown", FormatTime(a.since), (a.name ?? "").Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' '),
 					string.Join(",", a.balance.Where(kv => kv.Value > 0).OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}={kv.Value.ToString(CultureInfo.InvariantCulture)}")),
 					string.Join(",", a.quality.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}@{kv.Value.ToString(CultureInfo.InvariantCulture)}")),
+					string.Join(",", a.broken.Where(kv => kv.Value > 0).OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}={kv.Value.ToString(CultureInfo.InvariantCulture)}")),
 				}));
 			}
 			Files.WriteAllLines(s_path, lines);

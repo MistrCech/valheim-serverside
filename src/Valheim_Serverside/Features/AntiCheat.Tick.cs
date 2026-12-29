@@ -131,7 +131,8 @@ namespace Valheim_Serverside.Features
 			bool vitals = ModeOf(Rule.Vitals) != Mode.Off;
 			bool worn = ModeOf(Rule.CheatItem) != Mode.Off;
 			bool ghost = ModeOf(Rule.Ghost) != Mode.Off;
-			if (!fly && !teleport && !speed && !identity && !vitals && !worn && !ghost)
+			bool quality = ModeOf(Rule.Quality) != Mode.Off;
+			if (!fly && !teleport && !speed && !identity && !vitals && !worn && !ghost && !quality)
 			{
 				return;
 			}
@@ -166,6 +167,10 @@ namespace Valheim_Serverside.Features
 				if (worn)
 				{
 					Worn(peer, character);
+				}
+				if (quality)
+				{
+					WornQuality(peer, character);
 				}
 				if (ghost)
 				{

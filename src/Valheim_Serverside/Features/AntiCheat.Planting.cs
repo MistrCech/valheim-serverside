@@ -321,11 +321,16 @@ namespace Valheim_Serverside.Features
 				Hit(Rule.CheatItem, user, peer, zdo, info.name, "dropped on the ground; no recipe, drop, chest, trader or anything else in the game gives it", pos);
 				return;
 			}
+			ReadDrop(zdo, out int stack, out int quality, out float durability, out bool cheated);
+			if (ModeOf(Rule.Quality) != Mode.Off && quality > QualityBound(info.maxQuality))
+			{
+				Hit(Rule.Quality, user, peer, zdo, info.name, $"dropped on the ground: quality {quality}, its recipe ends at {info.maxQuality}", pos);
+				return;
+			}
 			if (ModeOf(Rule.Items) == Mode.Off)
 			{
 				return;
 			}
-			ReadDrop(zdo, out int stack, out int quality, out float durability, out bool cheated);
 			string wrong = TooMuch(info, stack, quality, durability);
 			if (wrong != null)
 			{
